@@ -75,7 +75,11 @@ export default async function HomePage() {
 
   const recent = entries.slice(0, 6);
 
-  const firstName = user?.email?.split("@")[0] ?? "there";
+  const firstName =
+    typeof user?.user_metadata?.display_name === "string" &&
+    user.user_metadata.display_name.trim()
+      ? user.user_metadata.display_name.trim()
+      : user?.email?.split("@")[0] ?? "there";
 
   return (
     <>

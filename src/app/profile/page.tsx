@@ -1,6 +1,5 @@
 import Link from "next/link";
 import {
-  User,
   Tag,
   Repeat,
   PiggyBank,
@@ -12,12 +11,17 @@ import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/lib/actions/auth";
 import { ResetDataButton } from "@/components/ResetDataButton";
 import { BottomNav } from "@/components/BottomNav";
+import { ProfileEditor } from "@/components/ProfileEditor";
 
 export default async function ProfilePage() {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  const displayName =
+    typeof user?.user_metadata?.display_name === "string"
+      ? user.user_metadata.display_name
+      : user?.email?.split("@")[0] ?? "";
 
   return (
     <>
@@ -31,17 +35,10 @@ export default async function ProfilePage() {
           </h1>
         </header>
 
-        <div className="lime-card flex items-center gap-4 rounded-[1.75rem] p-5">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-ink text-gold">
-            <User size={22} />
-          </div>
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-ink">
-              {user?.email ?? "Signed out"}
-            </p>
-            <p className="text-xs text-ink/55">Kash Tracker account</p>
-          </div>
-        </div>
+        <ProfileEditor
+          email={user?.email ?? "Signed out"}
+          displayName={displayName}
+        />
 
         <Link
           href="/categories"
