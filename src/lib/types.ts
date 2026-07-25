@@ -1,0 +1,66 @@
+export type EntryType = "income" | "expense";
+
+export type EntryTag = "Personal" | "Business";
+
+// `cat` is a free-form key (e.g. "dbb", "food", or a user-defined slug like
+// "freelance") that references a row in the user's `categories` table.
+// It's no longer a fixed enum — see src/lib/data/categories.ts.
+export interface Entry {
+  id: string;
+  type: EntryType;
+  cat: string;
+  amount: number; // UGX, integer
+  note: string;
+  tag: EntryTag;
+  date: string; // ISO date
+  receiptPath: string | null; // path in the "receipts" Supabase Storage bucket
+}
+
+export interface Category {
+  id: string;
+  type: EntryType;
+  key: string;
+  label: string;
+  icon: string; // key into ICON_MAP, see src/lib/icons.ts
+  color: string; // hex
+  sortOrder: number;
+}
+
+export interface Budget {
+  id: string;
+  cat: string; // expense category key
+  amount: number; // monthly budget, UGX
+}
+
+export type RecurringFrequency = "weekly" | "monthly";
+
+export interface RecurringRule {
+  id: string;
+  type: EntryType;
+  cat: string;
+  amount: number;
+  note: string;
+  tag: EntryTag;
+  frequency: RecurringFrequency;
+  nextRunDate: string; // ISO date — next occurrence still to be created
+  active: boolean;
+}
+
+export interface SavingsGoal {
+  id: string;
+  name: string;
+  targetAmount: number; // UGX
+  targetDate: string | null; // ISO date
+}
+
+export interface SavingsContribution {
+  id: string;
+  goalId: string;
+  amount: number; // UGX, positive = deposit, negative = withdrawal
+  note: string;
+  date: string; // ISO date
+  // For a deposit: the income category key the money was drawn from.
+  // For a withdrawal: the expense category key the money is earmarked for.
+  // Nullable only for contributions logged before this field existed.
+  linkedCat: string | null;
+}

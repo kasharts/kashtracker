@@ -1,0 +1,141 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+import type { EntryType } from "@/lib/types";
+
+export interface CategoryFormState {
+  error?: string;
+}
+
+function slugify(label: string): string {
+  return label
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "")
+    .slice(0, 40);
+}
+
+export async function addCategory(
+  _prev: CategoryFormState,
+  formData: FormData
+): Promise<CategoryFormState> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "You need to be signed in." };
+
+  const type = String(formData.get("type") ?? "expense") as EntryType;
+  const label = String(formData.get("label") ?? "").trim();
+  const icon = String(formData.get("icon") ?? "MoreHorizontal");
+  const color = String(formData.get("color") ?? "#8A8B93");
+
+  if (!label) return { error: "Give the category a name." };
+
+  const key = slugify(label);
+  if (!key) return { error: "That name won't work — try letters or numbers." };
+
+  const { count } = await supabase
+    .from("categories")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", user.id)
+    .eq("type", type);
+
+  const { error } = await supabase.from("categories").insert({
+    user_id: user.id,
+    type,
+    key,
+    label,
+    icon,
+    color,
+    sort_order: count ?? 99,
+  });
+
+  if (error) {
+    return {
+      error: error.code === "23505" ? "You already have a category like that." : error.message,
+    };
+  }
+
+  revalidatePath("/categories");
+  revalidatePath("/add");
+  return {};
+}
+
+export async function updateCategory(
+  id: string,
+  _prev: CategoryFormState,
+  formData: FormData
+): Promise<CategoryFormState> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "You need to be signed in." };
+
+  const label = String(formData.get("label") ?? "").trim();
+  const icon = String(formData.get("icon") ?? "MoreHorizontal");
+  const color = String(formData.get("color") ?? "#8A8B93");
+
+  if (!label) return { error: "Give the category a name." };
+
+  const { error } = await supabase
+    .from("categories")
+    .update({ label, icon, color })
+    .eq("id", id)
+    .eq("user_id", user.id);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/categories");
+  revalidatePath("/");
+  revalidatePath("/history");
+  revalidatePath("/stats");
+  return {};
+}
+
+export async function deleteCategory(
+  id: string
+): Promise<{ error?: string }> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "You need to be signed in." };
+
+  const { data: category } = await supabase
+    .from("categories")
+    .select("type, key")
+    .eq("id", id)
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (!category) return { error: "Category not found." };
+
+  const { count } = await supabase
+    .from("entries")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", user.id)
+    .eq("type", category.type)
+    .eq("cat", category.key);
+
+  if (count && count > 0) {
+    return {
+      error: `${count} ${count === 1 ? "entry uses" : "entries use"} this category. Move them first.`,
+    };
+  }
+
+  const { error } = await supabase
+    .from("categories")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", user.id);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/categories");
+  revalidatePath("/add");
+  return {};
+}

@@ -1,0 +1,331 @@
+"use client";
+
+import { useActionState, useMemo, useState } from "react";
+import { useFormStatus } from "react-dom";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { X, Settings2, Repeat, Smartphone, ChevronDown, Paperclip } from "lucide-react";
+import { addEntry, type EntryFormState } from "@/lib/actions/entries";
+import { parseMomoSms } from "@/lib/momo";
+import type { Category, EntryTag, EntryType, RecurringFrequency } from "@/lib/types";
+
+const initialState: EntryFormState = {};
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="submit"
+      disabled={pending}
+      className="flex h-12 w-full items-center justify-center rounded-full bg-gold text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60"
+    >
+      {pending ? "Saving…" : "Save entry"}
+    </button>
+  );
+}
+
+export function AddEntryForm({ categories }: { categories: Category[] }) {
+  const router = useRouter();
+  const [type, setType] = useState<EntryType>("expense");
+  const [tag, setTag] = useState<EntryTag>("Personal");
+  const [recurring, setRecurring] = useState(false);
+  const [frequency, setFrequency] = useState<RecurringFrequency>("monthly");
+  const [state, action] = useActionState(addEntry, initialState);
+
+  const [amount, setAmount] = useState("");
+  const [note, setNote] = useState("");
+  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [catKey, setCatKey] = useState("");
+
+  const [showMomoPaste, setShowMomoPaste] = useState(false);
+  const [momoText, setMomoText] = useState("");
+  const [momoError, setMomoError] = useState<string | null>(null);
+
+  const [receiptName, setReceiptName] = useState<string | null>(null);
+
+  const categoryOptions = useMemo(
+    () =>
+      categories
+        .filter((c) => c.type === type)
+        .sort((a, b) => a.sortOrder - b.sortOrder),
+    [categories, type]
+  );
+
+  // Keep the selected category valid whenever the type changes (toggle or
+  // MoMo parse) — prefer a "momo" category for expenses if one exists.
+  function defaultCategoryKey(nextType: EntryType) {
+    const options = categories
+      .filter((category) => category.type === nextType)
+      .sort((a, b) => a.sortOrder - b.sortOrder);
+    return (
+      options.find((category) => category.key === "momo")?.key ??
+      options[0]?.key ??
+      ""
+    );
+  }
+
+  const selectedCatKey = categoryOptions.some(
+    (category) => category.key === catKey
+  )
+    ? catKey
+    : defaultCategoryKey(type);
+
+  function handleParseMomo() {
+    setMomoError(null);
+    const parsed = parseMomoSms(momoText);
+    if (!parsed) {
+      setMomoError("Couldn't find an amount in that message. Try pasting the full SMS.");
+      return;
+    }
+    setType(parsed.type);
+    setCatKey(defaultCategoryKey(parsed.type));
+    setAmount(String(parsed.amount));
+    setNote(parsed.note);
+    setDate(parsed.date);
+    setShowMomoPaste(false);
+    setMomoText("");
+  }
+
+  return (
+    <div className="fixed inset-0 z-30 flex flex-col justify-end bg-black/40">
+      <div className="mx-auto w-full max-w-md rounded-t-3xl bg-surface p-6 pb-8">
+        <div className="mb-5 flex items-center justify-between">
+          <h1 className="text-lg font-semibold text-foreground">Add entry</h1>
+          <button
+            onClick={() => router.back()}
+            aria-label="Close"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-background text-muted"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setShowMomoPaste((v) => !v)}
+          className="mb-4 flex w-full items-center justify-between rounded-xl border border-dashed border-border bg-background px-4 py-3 text-left"
+        >
+          <span className="flex items-center gap-2 text-sm font-medium text-foreground">
+            <Smartphone size={15} className="text-muted" />
+            Paste a Mobile Money SMS
+          </span>
+          <ChevronDown
+            size={16}
+            className={`text-muted transition ${showMomoPaste ? "rotate-180" : ""}`}
+          />
+        </button>
+
+        {showMomoPaste && (
+          <div className="mb-4 space-y-2 rounded-xl border border-border bg-background p-3">
+            <textarea
+              value={momoText}
+              onChange={(e) => setMomoText(e.target.value)}
+              rows={3}
+              placeholder="You have received UGX 50,000 from JOHN DOE on 21/07/2026..."
+              className="w-full resize-none rounded-lg border border-border bg-surface px-3 py-2 text-sm text-foreground outline-none focus:ring-2 focus:ring-gold"
+            />
+            {momoError && (
+              <p className="text-xs font-medium text-expense">{momoError}</p>
+            )}
+            <button
+              type="button"
+              onClick={handleParseMomo}
+              className="flex h-9 w-full items-center justify-center rounded-lg bg-ink text-xs font-semibold text-white"
+            >
+              Parse &amp; fill form
+            </button>
+          </div>
+        )}
+
+        <form action={action} className="space-y-4">
+          <div className="flex rounded-full bg-background p-1 ring-1 ring-border">
+            {(["expense", "income"] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => {
+                  setType(t);
+                  setCatKey(defaultCategoryKey(t));
+                }}
+                className={`flex-1 rounded-full py-2 text-sm font-medium capitalize transition ${
+                  type === t
+                    ? t === "income"
+                      ? "bg-income text-white"
+                      : "bg-expense text-white"
+                    : "text-muted"
+                }`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+          <input type="hidden" name="type" value={type} />
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-muted">
+              Amount (UGX)
+            </label>
+            <input
+              type="number"
+              name="amount"
+              inputMode="numeric"
+              min={1}
+              required
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              placeholder="0"
+              className="w-full rounded-xl border border-border bg-background px-4 py-3 text-base font-semibold text-foreground outline-none focus:ring-2 focus:ring-gold"
+            />
+          </div>
+
+          <div>
+            <div className="mb-1 flex items-center justify-between">
+              <label className="block text-xs font-medium text-muted">
+                Category
+              </label>
+              <Link
+                href="/categories"
+                className="flex items-center gap-1 text-xs font-medium text-gold"
+              >
+                <Settings2 size={12} />
+                Manage
+              </Link>
+            </div>
+            {categoryOptions.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-border bg-background px-4 py-3 text-xs text-muted">
+                No {type} categories yet.{" "}
+                <Link href="/categories" className="font-medium text-gold">
+                  Add one
+                </Link>
+                .
+              </p>
+            ) : (
+              <select
+                name="cat"
+                required
+              value={selectedCatKey}
+                onChange={(e) => setCatKey(e.target.value)}
+                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-gold"
+              >
+                {categoryOptions.map((c) => (
+                  <option key={c.id} value={c.key}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-muted">
+              Note
+            </label>
+            <input
+              type="text"
+              name="note"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="What was this for?"
+              className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-gold"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted">
+              <Paperclip size={12} />
+              Receipt (optional)
+            </label>
+            <label className="flex cursor-pointer items-center justify-between rounded-xl border border-dashed border-border bg-background px-4 py-3 text-sm text-muted">
+              <span className="truncate">
+                {receiptName ?? "Attach a photo or PDF"}
+              </span>
+              <span className="shrink-0 text-xs font-medium text-gold">
+                {receiptName ? "Change" : "Browse"}
+              </span>
+              <input
+                type="file"
+                name="receipt"
+                accept="image/*,application/pdf"
+                onChange={(e) => setReceiptName(e.target.files?.[0]?.name ?? null)}
+                className="hidden"
+              />
+            </label>
+          </div>
+
+          <div className="flex gap-3">
+            <div className="flex-1">
+              <label className="mb-1 block text-xs font-medium text-muted">
+                Date
+              </label>
+              <input
+                type="date"
+                name="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                required
+                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-gold"
+              />
+            </div>
+            <div className="flex-1">
+              <label className="mb-1 block text-xs font-medium text-muted">
+                Tag
+              </label>
+              <div className="flex rounded-xl bg-background p-1 ring-1 ring-border">
+                {(["Personal", "Business"] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setTag(t)}
+                    className={`flex-1 rounded-lg py-2.5 text-xs font-medium transition ${
+                      tag === t ? "bg-business text-white" : "text-muted"
+                    }`}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+              <input type="hidden" name="tag" value={tag} />
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-border bg-background p-3">
+            <label className="flex items-center gap-2 text-sm font-medium text-foreground">
+              <input
+                type="checkbox"
+                name="recurring"
+                checked={recurring}
+                onChange={(e) => setRecurring(e.target.checked)}
+                className="h-4 w-4 accent-gold"
+              />
+              <Repeat size={14} className="text-muted" />
+              Repeat this entry
+            </label>
+            {recurring && (
+              <div className="mt-3 flex rounded-full bg-surface p-1 ring-1 ring-border">
+                {(["weekly", "monthly"] as const).map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    onClick={() => setFrequency(f)}
+                    className={`flex-1 rounded-full py-1.5 text-xs font-medium capitalize transition ${
+                      frequency === f ? "bg-ink text-white" : "text-muted"
+                    }`}
+                  >
+                    {f}
+                  </button>
+                ))}
+                <input type="hidden" name="frequency" value={frequency} />
+              </div>
+            )}
+          </div>
+
+          {state.error && (
+            <p className="text-xs font-medium text-expense">{state.error}</p>
+          )}
+
+          <SubmitButton />
+        </form>
+      </div>
+    </div>
+  );
+}

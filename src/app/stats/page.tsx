@@ -1,0 +1,140 @@
+import { TrendingUp, TrendingDown, Minus } from "lucide-react";
+import { getEntries } from "@/lib/data/entries";
+import { getCategories } from "@/lib/data/categories";
+import { computeStats } from "@/lib/stats";
+import { StatBar } from "@/components/StatBar";
+import { BottomNav } from "@/components/BottomNav";
+import { formatUGX } from "@/lib/format";
+
+function ChangeBadge({ pct }: { pct: number | null }) {
+  if (pct === null)
+    return (
+      <span className="flex items-center gap-1 text-xs font-medium text-muted">
+        <Minus size={12} /> new
+      </span>
+    );
+  const isUp = pct > 0;
+  const isFlat = Math.round(pct) === 0;
+  const Icon = isFlat ? Minus : isUp ? TrendingUp : TrendingDown;
+  const color = isFlat ? "text-muted" : isUp ? "text-income" : "text-expense";
+  return (
+    <span className={`flex items-center gap-1 text-xs font-medium ${color}`}>
+      <Icon size={12} />
+      {Math.abs(Math.round(pct))}% vs last month
+    </span>
+  );
+}
+
+export default async function StatsPage() {
+  const [entries, categories] = await Promise.all([
+    getEntries(2000),
+    getCategories(),
+  ]);
+  const stats = computeStats(entries);
+
+  const incomeCategories = categories
+    .filter((c) => c.type === "income")
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+  const expenseCategories = categories
+    .filter((c) => c.type === "expense")
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+
+  const maxIncome = Math.max(
+    ...Object.values(stats.incomeByCategoryKey),
+    1
+  );
+  const maxExpense = Math.max(
+    ...Object.values(stats.expenseByCategoryKey),
+    1
+  );
+  const maxSplit = Math.max(
+    stats.businessVsPersonal.business,
+    stats.businessVsPersonal.personal,
+    1
+  );
+
+  return (
+    <>
+      <main className="flex-1 space-y-6 px-4 pb-32 pt-6">
+        <h1 className="text-lg font-semibold text-foreground">Stats</h1>
+
+        <div className="grid grid-cols-2 gap-3">
+          <div className="rounded-3xl bg-surface p-4 ring-1 ring-border">
+            <p className="text-xs text-muted">Income this month</p>
+            <p className="mt-1 text-lg font-semibold text-income">
+              {formatUGX(stats.mom.incomeThisMonth)}
+            </p>
+            <div className="mt-1">
+              <ChangeBadge pct={stats.mom.incomeChangePct} />
+            </div>
+          </div>
+          <div className="rounded-3xl bg-surface p-4 ring-1 ring-border">
+            <p className="text-xs text-muted">Spent this month</p>
+            <p className="mt-1 text-lg font-semibold text-expense">
+              {formatUGX(stats.mom.expenseThisMonth)}
+            </p>
+            <div className="mt-1">
+              <ChangeBadge pct={stats.mom.expenseChangePct} />
+            </div>
+          </div>
+        </div>
+
+        <section className="space-y-4 rounded-3xl bg-surface p-5 ring-1 ring-border">
+          <h2 className="text-sm font-semibold text-foreground">
+            Income by source
+          </h2>
+          <div className="space-y-3">
+            {incomeCategories.map((c) => (
+              <StatBar
+                key={c.id}
+                label={c.label}
+                amount={stats.incomeByCategoryKey[c.key] ?? 0}
+                max={maxIncome}
+                color={c.color}
+              />
+            ))}
+          </div>
+        </section>
+
+        <section className="space-y-4 rounded-3xl bg-surface p-5 ring-1 ring-border">
+          <h2 className="text-sm font-semibold text-foreground">
+            Spend by category
+          </h2>
+          <div className="space-y-3">
+            {expenseCategories.map((c) => (
+              <StatBar
+                key={c.id}
+                label={c.label}
+                amount={stats.expenseByCategoryKey[c.key] ?? 0}
+                max={maxExpense}
+                color={c.color}
+              />
+            ))}
+          </div>
+        </section>
+
+        <section className="space-y-4 rounded-3xl bg-surface p-5 ring-1 ring-border">
+          <h2 className="text-sm font-semibold text-foreground">
+            Business vs personal spend
+          </h2>
+          <div className="space-y-3">
+            <StatBar
+              label="Business"
+              amount={stats.businessVsPersonal.business}
+              max={maxSplit}
+              colorClass="bg-business"
+            />
+            <StatBar
+              label="Personal"
+              amount={stats.businessVsPersonal.personal}
+              max={maxSplit}
+              colorClass="bg-ink"
+            />
+          </div>
+        </section>
+      </main>
+
+      <BottomNav />
+    </>
+  );
+}

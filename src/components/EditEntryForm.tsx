@@ -1,0 +1,264 @@
+"use client";
+
+import { useActionState, useMemo, useState } from "react";
+import { useFormStatus } from "react-dom";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { X, Trash2, Settings2, Paperclip } from "lucide-react";
+import { updateEntry, deleteEntry, type EntryFormState } from "@/lib/actions/entries";
+import type { Category, Entry, EntryType, EntryTag } from "@/lib/types";
+
+const initialState: EntryFormState = {};
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="submit"
+      disabled={pending}
+      className="flex h-12 w-full items-center justify-center rounded-full bg-gold text-sm font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60"
+    >
+      {pending ? "Saving…" : "Save changes"}
+    </button>
+  );
+}
+
+export function EditEntryForm({
+  entry,
+  categories,
+  receiptUrl,
+}: {
+  entry: Entry;
+  categories: Category[];
+  receiptUrl: string | null;
+}) {
+  const router = useRouter();
+  const [type, setType] = useState<EntryType>(entry.type);
+  const [tag, setTag] = useState<EntryTag>(entry.tag);
+  const updateWithId = updateEntry.bind(null, entry.id);
+  const [state, action] = useActionState(updateWithId, initialState);
+
+  const [receiptName, setReceiptName] = useState<string | null>(null);
+  const [removeReceipt, setRemoveReceipt] = useState(false);
+
+  const categoryOptions = useMemo(
+    () =>
+      categories
+        .filter((c) => c.type === type)
+        .sort((a, b) => a.sortOrder - b.sortOrder),
+    [categories, type]
+  );
+
+  return (
+    <div className="fixed inset-0 z-30 flex flex-col justify-end bg-black/40">
+      <div className="mx-auto w-full max-w-md rounded-t-3xl bg-surface p-6 pb-8">
+        <div className="mb-5 flex items-center justify-between">
+          <h1 className="text-lg font-semibold text-foreground">Edit entry</h1>
+          <button
+            onClick={() => router.back()}
+            aria-label="Close"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-background text-muted"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <form action={action} className="space-y-4">
+          <div className="flex rounded-full bg-background p-1 ring-1 ring-border">
+            {(["expense", "income"] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setType(t)}
+                className={`flex-1 rounded-full py-2 text-sm font-medium capitalize transition ${
+                  type === t
+                    ? t === "income"
+                      ? "bg-income text-white"
+                      : "bg-expense text-white"
+                    : "text-muted"
+                }`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+          <input type="hidden" name="type" value={type} />
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-muted">
+              Amount (UGX)
+            </label>
+            <input
+              type="number"
+              name="amount"
+              inputMode="numeric"
+              min={1}
+              required
+              defaultValue={entry.amount}
+              className="w-full rounded-xl border border-border bg-background px-4 py-3 text-base font-semibold text-foreground outline-none focus:ring-2 focus:ring-gold"
+            />
+          </div>
+
+          <div>
+            <div className="mb-1 flex items-center justify-between">
+              <label className="block text-xs font-medium text-muted">
+                Category
+              </label>
+              <Link
+                href="/categories"
+                className="flex items-center gap-1 text-xs font-medium text-gold"
+              >
+                <Settings2 size={12} />
+                Manage
+              </Link>
+            </div>
+            <select
+              name="cat"
+              required
+              defaultValue={entry.cat}
+              className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-gold"
+            >
+              {categoryOptions.map((c) => (
+                <option key={c.id} value={c.key}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-muted">
+              Note
+            </label>
+            <input
+              type="text"
+              name="note"
+              defaultValue={entry.note}
+              placeholder="What was this for?"
+              className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-gold"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 flex items-center gap-1.5 text-xs font-medium text-muted">
+              <Paperclip size={12} />
+              Receipt
+            </label>
+
+            {receiptUrl && !removeReceipt && !receiptName && (
+              <div className="mb-2 flex items-center justify-between rounded-xl border border-border bg-background px-4 py-3 text-sm">
+                <a
+                  href={receiptUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="truncate font-medium text-gold"
+                >
+                  View current receipt
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setRemoveReceipt(true)}
+                  className="shrink-0 text-xs font-medium text-expense"
+                >
+                  Remove
+                </button>
+              </div>
+            )}
+
+            {removeReceipt && (
+              <div className="mb-2 flex items-center justify-between rounded-xl border border-dashed border-expense/40 bg-background px-4 py-3 text-xs text-expense">
+                <span>Receipt will be removed on save.</span>
+                <button
+                  type="button"
+                  onClick={() => setRemoveReceipt(false)}
+                  className="font-medium underline"
+                >
+                  Undo
+                </button>
+              </div>
+            )}
+            <input type="hidden" name="remove_receipt" value={removeReceipt ? "on" : ""} />
+
+            <label className="flex cursor-pointer items-center justify-between rounded-xl border border-dashed border-border bg-background px-4 py-3 text-sm text-muted">
+              <span className="truncate">
+                {receiptName ?? (receiptUrl ? "Replace receipt" : "Attach a photo or PDF")}
+              </span>
+              <span className="shrink-0 text-xs font-medium text-gold">
+                {receiptName ? "Change" : "Browse"}
+              </span>
+              <input
+                type="file"
+                name="receipt"
+                accept="image/*,application/pdf"
+                onChange={(e) => {
+                  setReceiptName(e.target.files?.[0]?.name ?? null);
+                  if (e.target.files?.[0]) setRemoveReceipt(false);
+                }}
+                className="hidden"
+              />
+            </label>
+          </div>
+
+          <div className="flex gap-3">
+            <div className="flex-1">
+              <label className="mb-1 block text-xs font-medium text-muted">
+                Date
+              </label>
+              <input
+                type="date"
+                name="date"
+                defaultValue={entry.date}
+                required
+                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-gold"
+              />
+            </div>
+            <div className="flex-1">
+              <label className="mb-1 block text-xs font-medium text-muted">
+                Tag
+              </label>
+              <div className="flex rounded-xl bg-background p-1 ring-1 ring-border">
+                {(["Personal", "Business"] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setTag(t)}
+                    className={`flex-1 rounded-lg py-2.5 text-xs font-medium transition ${
+                      tag === t ? "bg-business text-white" : "text-muted"
+                    }`}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+              <input type="hidden" name="tag" value={tag} />
+            </div>
+          </div>
+
+          {state.error && (
+            <p className="text-xs font-medium text-expense">{state.error}</p>
+          )}
+
+          <SubmitButton />
+        </form>
+
+        <form
+          action={deleteEntry.bind(null, entry.id)}
+          onSubmit={(e) => {
+            if (!confirm("Delete this entry? This can't be undone.")) {
+              e.preventDefault();
+            }
+          }}
+          className="mt-3"
+        >
+          <button
+            type="submit"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-expense text-sm font-semibold text-expense transition active:scale-[0.98]"
+          >
+            <Trash2 size={16} />
+            Delete entry
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}

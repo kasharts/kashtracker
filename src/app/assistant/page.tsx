@@ -1,0 +1,42 @@
+import { getEntries, isThisMonth } from "@/lib/data/entries";
+import { getCategories } from "@/lib/data/categories";
+import { getBudgets } from "@/lib/data/budgets";
+import { getSavingsGoals, getSavingsContributions, totalsByGoal } from "@/lib/data/savings";
+import { computeInsights } from "@/lib/insights";
+import { AssistantChat } from "@/components/AssistantChat";
+import { BottomNav } from "@/components/BottomNav";
+
+export default async function AssistantPage() {
+  const [entries, categories, budgets, goals, contributions] = await Promise.all([
+    getEntries(2000),
+    getCategories(),
+    getBudgets(),
+    getSavingsGoals(),
+    getSavingsContributions(),
+  ]);
+
+  const spendByCat: Record<string, number> = {};
+  for (const e of entries) {
+    if (e.type !== "expense" || !isThisMonth(e.date)) continue;
+    spendByCat[e.cat] = (spendByCat[e.cat] ?? 0) + e.amount;
+  }
+
+  const insights = computeInsights({
+    entries,
+    categories,
+    budgets,
+    spendByCat,
+    goals,
+    totalsByGoal: totalsByGoal(contributions),
+  });
+
+  return (
+    <>
+      <main className="flex flex-1 flex-col px-4 pb-32 pt-6">
+        <AssistantChat insights={insights} />
+      </main>
+
+      <BottomNav />
+    </>
+  );
+}
