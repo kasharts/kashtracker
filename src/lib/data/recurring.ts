@@ -48,26 +48,22 @@ export async function getRecurringRules(): Promise<RecurringRule[]> {
   return (data ?? []).map(mapRow);
 }
 
-// Turns any due recurring rule into a real entry, then advances the rule
-// to its next occurrence. Called at the top of getEntries() so every page
-// that reads entries naturally stays caught up — no cron job needed.
-export async function materializeDueRecurring(): Promise<void> {
+// Turns due recurring rules into real entries. The entry reader runs this
+// check in parallel and only refetches when a rule actually created data.
+export async function materializeDueRecurring(): Promise<boolean> {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return;
 
   const today = todayISO();
 
   const { data: due, error } = await supabase
     .from("recurring_rules")
-    .select("id, type, cat, amount, note, tag, frequency, next_run_date")
+    .select("id, user_id, type, cat, amount, note, tag, frequency, next_run_date")
     .eq("active", true)
     .lte("next_run_date", today);
 
-  if (error || !due || due.length === 0) return;
+  if (error || !due || due.length === 0) return false;
 
+  let changed = false;
   for (const rule of due) {
     // Keep generating entries (and advancing the date) until the rule is
     // caught up to today, in case the app wasn't opened for a while.
@@ -75,7 +71,7 @@ export async function materializeDueRecurring(): Promise<void> {
     while (runDate <= today) {
       const { error: insertError } = await supabase.from("entries").upsert(
         {
-          user_id: user.id,
+          user_id: rule.user_id,
           recurring_rule_id: rule.id,
           type: rule.type,
           cat: rule.cat,
@@ -93,6 +89,7 @@ export async function materializeDueRecurring(): Promise<void> {
         console.error("materializeDueRecurring insert failed:", insertError.message);
         break;
       }
+      changed = true;
       runDate = nextOccurrence(runDate, rule.frequency as RecurringFrequency);
     }
     await supabase
@@ -100,4 +97,5 @@ export async function materializeDueRecurring(): Promise<void> {
       .update({ next_run_date: runDate })
       .eq("id", rule.id);
   }
+  return changed;
 }

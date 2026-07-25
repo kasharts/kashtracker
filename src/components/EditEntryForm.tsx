@@ -2,7 +2,6 @@
 
 import { useActionState, useMemo, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { X, Trash2, Settings2, Paperclip } from "lucide-react";
 import { updateEntry, deleteEntry, type EntryFormState } from "@/lib/actions/entries";
@@ -32,7 +31,6 @@ export function EditEntryForm({
   categories: Category[];
   receiptUrl: string | null;
 }) {
-  const router = useRouter();
   const [type, setType] = useState<EntryType>(entry.type);
   const [tag, setTag] = useState<EntryTag>(entry.tag);
   const updateWithId = updateEntry.bind(null, entry.id);
@@ -50,17 +48,18 @@ export function EditEntryForm({
   );
 
   return (
-    <div className="fixed inset-0 z-30 flex flex-col justify-end bg-black/70 backdrop-blur-sm">
-      <div className="kash-card mx-auto max-h-[94dvh] w-full max-w-md overflow-y-auto rounded-t-[2.25rem] p-6 pb-8">
-        <div className="mb-5 flex items-center justify-between">
+    <div className="fixed inset-0 z-30 flex flex-col justify-end bg-black/70">
+      <div className="kash-card mx-auto max-h-[94dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-[2.25rem] p-6 pb-8">
+        <div className="sticky -top-6 z-10 -mx-6 -mt-6 mb-5 flex items-center justify-between border-b border-white/5 bg-surface/95 px-6 pb-4 pt-6">
           <h1 className="text-lg font-semibold text-foreground">Edit entry</h1>
-          <button
-            onClick={() => router.back()}
+          <Link
+            href="/history"
+            prefetch={false}
             aria-label="Close"
             className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-ink"
           >
             <X size={18} />
-          </button>
+          </Link>
         </div>
 
         <form action={action} className="space-y-4">
@@ -199,8 +198,8 @@ export function EditEntryForm({
             </label>
           </div>
 
-          <div className="flex gap-3">
-            <div className="flex-1">
+          <div className="grid min-w-0 grid-cols-2 gap-3">
+            <div className="min-w-0">
               <label className="mb-1 block text-xs font-medium text-muted">
                 Date
               </label>
@@ -209,10 +208,10 @@ export function EditEntryForm({
                 name="date"
                 defaultValue={entry.date}
                 required
-                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-gold"
+                className="min-w-0 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-gold"
               />
             </div>
-            <div className="flex-1">
+            <div className="min-w-0">
               <label className="mb-1 block text-xs font-medium text-muted">
                 Tag
               </label>

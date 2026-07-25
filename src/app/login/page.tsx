@@ -67,6 +67,7 @@ export default function LoginPage() {
         ).map((tab) => (
           <button
             key={tab.key}
+            type="button"
             onClick={() => setMode(tab.key)}
             className={`flex-1 rounded-full py-2 text-xs font-medium transition ${
               mode === tab.key ? "bg-white text-ink" : "text-muted"

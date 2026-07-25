@@ -73,6 +73,7 @@ export function IncomeSources({
       })}
       <Link
         href="/categories"
+        prefetch={false}
         className="flex min-h-32 flex-col items-center justify-center gap-2 rounded-[1.35rem] border border-dashed border-border text-muted transition active:scale-[0.98]"
         aria-label="Manage income sources"
       >

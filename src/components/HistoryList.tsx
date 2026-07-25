@@ -67,6 +67,7 @@ export function HistoryList({
         ).map((f) => (
           <button
             key={f.key}
+            type="button"
             onClick={() => setTypeFilter(f.key)}
             className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-medium transition ${
               typeFilter === f.key
@@ -87,6 +88,7 @@ export function HistoryList({
         ).map((f) => (
           <button
             key={f.key}
+            type="button"
             onClick={() => setTagFilter(f.key)}
             className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-medium transition ${
               tagFilter === f.key

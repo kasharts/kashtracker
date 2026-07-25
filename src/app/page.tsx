@@ -106,12 +106,14 @@ export default async function HomePage() {
             >
               <Sparkles size={16} />
             </Link>
-            <button
+            <Link
+              href="/history"
+              prefetch={false}
               aria-label="Notifications"
               className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink"
             >
               <Bell size={16} />
-            </button>
+            </Link>
           </div>
         </header>
 

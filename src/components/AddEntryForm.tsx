@@ -1,18 +1,13 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
-import { useFormStatus } from "react-dom";
+import { useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { X, Settings2, Repeat, Smartphone, ChevronDown, Paperclip } from "lucide-react";
-import { addEntry, type EntryFormState } from "@/lib/actions/entries";
 import { parseMomoSms } from "@/lib/momo";
 import type { Category, EntryTag, EntryType, RecurringFrequency } from "@/lib/types";
 
-const initialState: EntryFormState = {};
-
-function SubmitButton() {
-  const { pending } = useFormStatus();
+function SubmitButton({ pending }: { pending: boolean }) {
   return (
     <button
       type="submit"
@@ -36,7 +31,8 @@ export function AddEntryForm({
   const [tag, setTag] = useState<EntryTag>("Personal");
   const [recurring, setRecurring] = useState(false);
   const [frequency, setFrequency] = useState<RecurringFrequency>("monthly");
-  const [state, action] = useActionState(addEntry, initialState);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
@@ -92,18 +88,49 @@ export function AddEntryForm({
     setMomoText("");
   }
 
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (saving) return;
+
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const response = await fetch("/api/entries", {
+        method: "POST",
+        body: new FormData(event.currentTarget),
+      });
+      const result = (await response.json().catch(() => null)) as {
+        error?: string;
+      } | null;
+
+      if (!response.ok) {
+        setSaveError(
+          result?.error ?? "The entry could not be saved. Please try again."
+        );
+        return;
+      }
+
+      router.replace("/");
+    } catch {
+      setSaveError("Check your connection and try saving again.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
-    <div className="fixed inset-0 z-30 flex flex-col justify-end bg-black/70 backdrop-blur-sm">
-      <div className="kash-card mx-auto max-h-[94dvh] w-full max-w-md overflow-y-auto rounded-t-[2.25rem] p-6 pb-8">
-        <div className="mb-5 flex items-center justify-between">
+    <div className="fixed inset-0 z-30 flex flex-col justify-end bg-black/70">
+      <div className="kash-card mx-auto max-h-[94dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-[2.25rem] p-6 pb-8">
+        <div className="sticky -top-6 z-10 -mx-6 -mt-6 mb-5 flex items-center justify-between border-b border-white/5 bg-surface/95 px-6 pb-4 pt-6">
           <h1 className="text-lg font-semibold text-foreground">Add entry</h1>
-          <button
-            onClick={() => router.back()}
+          <Link
+            href="/"
+            prefetch={false}
             aria-label="Close"
             className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-ink"
           >
             <X size={18} />
-          </button>
+          </Link>
         </div>
 
         <button
@@ -143,7 +170,7 @@ export function AddEntryForm({
           </div>
         )}
 
-        <form action={action} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div className="flex rounded-full bg-white/5 p-1 ring-1 ring-border">
             {(["expense", "income"] as const).map((t) => (
               <button
@@ -258,8 +285,8 @@ export function AddEntryForm({
             </label>
           </div>
 
-          <div className="flex gap-3">
-            <div className="flex-1">
+          <div className="grid min-w-0 grid-cols-2 gap-3">
+            <div className="min-w-0">
               <label className="mb-1 block text-xs font-medium text-muted">
                 Date
               </label>
@@ -269,10 +296,10 @@ export function AddEntryForm({
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 required
-                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-gold"
+                className="min-w-0 w-full rounded-xl border border-border bg-background px-3 py-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-gold"
               />
             </div>
-            <div className="flex-1">
+            <div className="min-w-0">
               <label className="mb-1 block text-xs font-medium text-muted">
                 Tag
               </label>
@@ -325,11 +352,17 @@ export function AddEntryForm({
             )}
           </div>
 
-          {state.error && (
-            <p className="text-xs font-medium text-expense">{state.error}</p>
+          {saveError && (
+            <p
+              role="alert"
+              aria-live="polite"
+              className="rounded-xl bg-expense/10 px-3 py-2 text-xs font-medium text-expense"
+            >
+              {saveError}
+            </p>
           )}
 
-          <SubmitButton />
+          <SubmitButton pending={saving} />
         </form>
       </div>
     </div>

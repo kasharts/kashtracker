@@ -3,8 +3,6 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { nextOccurrence } from "@/lib/recurring";
-import type { RecurringFrequency } from "@/lib/types";
 
 export interface EntryFormState {
   error?: string;
@@ -52,77 +50,6 @@ async function uploadReceiptIfPresent(
   }
 
   return { path };
-}
-
-export async function addEntry(
-  _prev: EntryFormState,
-  formData: FormData
-): Promise<EntryFormState> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { error: "You need to be signed in." };
-  }
-
-  const type = String(formData.get("type") ?? "expense");
-  const cat = String(formData.get("cat") ?? "other");
-  const amountRaw = String(formData.get("amount") ?? "");
-  const note = String(formData.get("note") ?? "");
-  const tag = String(formData.get("tag") ?? "Personal");
-  const date = String(formData.get("date") ?? new Date().toISOString().slice(0, 10));
-
-  const amount = Number(amountRaw);
-  if (!amount || amount <= 0) {
-    return { error: "Enter an amount greater than 0." };
-  }
-
-  const upload = await uploadReceiptIfPresent(supabase, user.id, formData);
-  if (upload.error) {
-    return { error: upload.error };
-  }
-
-  const { error } = await supabase.from("entries").insert({
-    user_id: user.id,
-    type,
-    cat,
-    amount: Math.round(amount),
-    note,
-    tag,
-    date,
-    receipt_path: upload.path,
-  });
-
-  if (error) {
-    return { error: error.message };
-  }
-
-  const recurring = formData.get("recurring") === "on";
-  if (recurring) {
-    const frequency = String(formData.get("frequency") ?? "monthly") as RecurringFrequency;
-    const { error: recurringError } = await supabase.from("recurring_rules").insert({
-      user_id: user.id,
-      type,
-      cat,
-      amount: Math.round(amount),
-      note,
-      tag,
-      frequency,
-      // This entry already covers `date`; the rule kicks in from the
-      // following occurrence.
-      next_run_date: nextOccurrence(date, frequency),
-    });
-    if (recurringError) {
-      return {
-        error: `Entry saved, but recurrence could not be created: ${recurringError.message}`,
-      };
-    }
-  }
-
-  revalidatePath("/");
-  redirect("/");
 }
 
 export async function updateEntry(

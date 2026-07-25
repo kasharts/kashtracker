@@ -24,7 +24,11 @@ export function RecentActivity({
         <h2 className="text-sm font-semibold text-foreground">
           Recent activity
         </h2>
-        <Link href="/history" className="text-[11px] font-medium text-white/45">
+        <Link
+          href="/history"
+          prefetch={false}
+          className="text-[11px] font-medium text-white/45"
+        >
           View all
         </Link>
       </div>

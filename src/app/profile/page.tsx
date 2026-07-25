@@ -42,6 +42,7 @@ export default async function ProfilePage() {
 
         <Link
           href="/categories"
+          prefetch={false}
           className="kash-card flex items-center gap-3 rounded-[1.5rem] p-4 transition active:scale-[0.99]"
         >
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink">
@@ -60,6 +61,7 @@ export default async function ProfilePage() {
 
         <Link
           href="/recurring"
+          prefetch={false}
           className="kash-card flex items-center gap-3 rounded-[1.5rem] p-4 transition active:scale-[0.99]"
         >
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink">
@@ -78,6 +80,7 @@ export default async function ProfilePage() {
 
         <Link
           href="/budgets"
+          prefetch={false}
           className="kash-card flex items-center gap-3 rounded-[1.5rem] p-4 transition active:scale-[0.99]"
         >
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink">
@@ -94,6 +97,7 @@ export default async function ProfilePage() {
 
         <Link
           href="/savings"
+          prefetch={false}
           className="kash-card flex items-center gap-3 rounded-[1.5rem] p-4 transition active:scale-[0.99]"
         >
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink">
@@ -110,6 +114,7 @@ export default async function ProfilePage() {
 
         <Link
           href="/momo-advance"
+          prefetch={false}
           className="kash-card flex items-center gap-3 rounded-[1.5rem] p-4 transition active:scale-[0.99]"
         >
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink">

@@ -66,6 +66,7 @@ export function BalanceCard({
       <div className="mt-5 grid grid-cols-2 gap-2.5">
         <Link
           href="/add?type=expense"
+          prefetch={false}
           className="flex h-11 items-center justify-center gap-2 rounded-full bg-gold text-xs font-semibold text-ink transition active:scale-[0.98]"
         >
           <CircleArrowUp size={15} strokeWidth={2.5} />
@@ -73,6 +74,7 @@ export function BalanceCard({
         </Link>
         <Link
           href="/add?type=income"
+          prefetch={false}
           className="flex h-11 items-center justify-center gap-2 rounded-full bg-white text-xs font-semibold text-ink transition active:scale-[0.98]"
         >
           <CircleArrowDown size={15} strokeWidth={2.5} />

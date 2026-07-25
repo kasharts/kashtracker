@@ -29,16 +29,26 @@ function mapRow(row: {
 // RLS scopes every query to the signed-in user automatically, so no
 // explicit user_id filter is needed here.
 export async function getEntries(limit = 500): Promise<Entry[]> {
-  // Turns any due recurring rules into real entries before reading, so
-  // every screen that lists entries stays caught up without a cron job.
-  await materializeDueRecurring();
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("entries")
-    .select(ENTRY_COLUMNS)
-    .is("deleted_at", null)
-    .order("date", { ascending: false })
-    .limit(limit);
+  const readEntries = () =>
+    supabase
+      .from("entries")
+      .select(ENTRY_COLUMNS)
+      .is("deleted_at", null)
+      .order("date", { ascending: false })
+      .limit(limit);
+
+  const [initialEntries, recurringChanged] = await Promise.all([
+    readEntries(),
+    materializeDueRecurring(),
+  ]);
+  let { data, error } = initialEntries;
+
+  if (recurringChanged) {
+    const refreshed = await readEntries();
+    data = refreshed.data;
+    error = refreshed.error;
+  }
 
   if (error) {
     console.error("getEntries failed:", error.message);

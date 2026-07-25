@@ -121,6 +121,7 @@ export function AssistantChat({ insights }: { insights: Insight[] }) {
                 {SUGGESTIONS.map((s) => (
                   <button
                     key={s}
+                    type="button"
                     onClick={() => send(s)}
                     className="kash-card rounded-2xl px-4 py-3 text-left text-sm text-foreground transition active:scale-[0.99]"
                   >
