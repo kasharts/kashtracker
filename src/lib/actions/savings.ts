@@ -8,6 +8,7 @@ import {
   availableByIncomeCat,
 } from "@/lib/data/savings";
 import { formatUGX } from "@/lib/format";
+import { getMomoAdvanceTransactions } from "@/lib/data/momo-advance";
 
 export interface SavingsFormState {
   error?: string;
@@ -114,11 +115,15 @@ export async function addContribution(
   if (kind === "deposit") {
     // Hard cap: can't deposit more than this income category has ever
     // earned minus what's already been saved out of it.
-    const [entries, contributions] = await Promise.all([
+    const [entries, contributions, momoTransactions] = await Promise.all([
       getEntries(2000),
       getSavingsContributions(),
+      getMomoAdvanceTransactions(),
     ]);
-    const available = availableByIncomeCat(entries, contributions)[linkedCat] ?? 0;
+    const available =
+      availableByIncomeCat(entries, contributions, momoTransactions)[
+        linkedCat
+      ] ?? 0;
     if (roundedAmount > available) {
       return {
         error: `Only ${formatUGX(available)} available in that category.`,

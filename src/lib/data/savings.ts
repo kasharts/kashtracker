@@ -1,5 +1,11 @@
 import { createClient } from "@/lib/supabase/server";
-import type { Entry, SavingsGoal, SavingsContribution } from "@/lib/types";
+import type {
+  Entry,
+  MomoAdvanceTransaction,
+  SavingsGoal,
+  SavingsContribution,
+} from "@/lib/types";
+import { momoRepaymentsByIncomeCat } from "@/lib/data/momo-advance";
 
 function mapGoal(row: {
   id: string;
@@ -70,7 +76,8 @@ export async function getSavingsContributions(): Promise<SavingsContribution[]> 
 // category) doesn't restore the income category's headroom.
 export function availableByIncomeCat(
   entries: Entry[],
-  contributions: SavingsContribution[]
+  contributions: SavingsContribution[],
+  momoTransactions: MomoAdvanceTransaction[] = []
 ): Record<string, number> {
   const earned: Record<string, number> = {};
   for (const e of entries) {
@@ -85,8 +92,10 @@ export function availableByIncomeCat(
   }
 
   const available: Record<string, number> = {};
+  const loanRepayments = momoRepaymentsByIncomeCat(momoTransactions);
   for (const key of Object.keys(earned)) {
-    available[key] = earned[key] - (saved[key] ?? 0);
+    available[key] =
+      earned[key] - (saved[key] ?? 0) - (loanRepayments[key] ?? 0);
   }
   return available;
 }

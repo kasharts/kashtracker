@@ -2,6 +2,7 @@ import type {
   Budget,
   Category,
   Entry,
+  MomoAdvanceTransaction,
   SavingsContribution,
   SavingsGoal,
 } from "@/lib/types";
@@ -27,6 +28,7 @@ export function computeInsights({
   goals,
   totalsByGoal,
   contributions = [],
+  momoTransactions = [],
   today = new Date(),
 }: {
   entries: Entry[];
@@ -36,6 +38,7 @@ export function computeInsights({
   goals: SavingsGoal[];
   totalsByGoal: Record<string, number>;
   contributions?: SavingsContribution[];
+  momoTransactions?: MomoAdvanceTransaction[];
   today?: Date;
 }): Insight[] {
   const insights: Insight[] = [];
@@ -94,7 +97,7 @@ export function computeInsights({
     }
   }
 
-  const stats = computeStats(entries, today, contributions);
+  const stats = computeStats(entries, today, contributions, momoTransactions);
 
   if (stats.mom.expenseChangePct !== null && stats.mom.expenseChangePct >= 20) {
     insights.push({

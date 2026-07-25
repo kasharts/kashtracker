@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { availableByIncomeCat } from "../data/savings";
+import { momoAdvanceSummary } from "../data/momo-advance";
 import { computeStats } from "../stats";
-import type { Entry, SavingsContribution } from "../types";
+import type {
+  Entry,
+  MomoAdvanceTransaction,
+  SavingsContribution,
+} from "../types";
 
 const entries: Entry[] = [
   {
@@ -45,6 +50,36 @@ const contributions: SavingsContribution[] = [
   },
 ];
 
+const momoTransactions: MomoAdvanceTransaction[] = [
+  {
+    id: "advance-1",
+    kind: "advance",
+    amount: 300_000,
+    date: "2026-07-05",
+    note: "",
+    linkedCat: null,
+    sourceEntryId: null,
+  },
+  {
+    id: "repayment-1",
+    kind: "repayment",
+    amount: 100_000,
+    date: "2026-07-06",
+    note: "",
+    linkedCat: "salary",
+    sourceEntryId: "income-1",
+  },
+  {
+    id: "fee-1",
+    kind: "fee",
+    amount: 15_000,
+    date: "2026-07-06",
+    note: "",
+    linkedCat: null,
+    sourceEntryId: null,
+  },
+];
+
 describe("savings accounting", () => {
   it("deducts deposits from the originating income wallet", () => {
     expect(availableByIncomeCat(entries, contributions)).toEqual({
@@ -57,5 +92,35 @@ describe("savings accounting", () => {
 
     expect(stats.savingsThisMonth).toBe(200_000);
     expect(stats.mom.expenseThisMonth).toBe(300_000);
+  });
+
+  it("tracks MoMo Advance as debt and cash rather than income", () => {
+    expect(momoAdvanceSummary(momoTransactions)).toMatchObject({
+      borrowed: 300_000,
+      repaid: 100_000,
+      fees: 15_000,
+      outstanding: 215_000,
+      cashImpact: 200_000,
+    });
+  });
+
+  it("deducts loan repayments from the paying income wallet", () => {
+    expect(
+      availableByIncomeCat(entries, contributions, momoTransactions)
+    ).toEqual({
+      salary: 650_000,
+    });
+  });
+
+  it("includes MoMo repayments in monthly cash outflows", () => {
+    const stats = computeStats(
+      entries,
+      new Date("2026-07-15T12:00:00Z"),
+      contributions,
+      momoTransactions
+    );
+
+    expect(stats.momoRepaymentsThisMonth).toBe(100_000);
+    expect(stats.mom.expenseThisMonth).toBe(400_000);
   });
 });

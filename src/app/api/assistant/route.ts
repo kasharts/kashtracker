@@ -79,6 +79,7 @@ export async function POST(req: NextRequest) {
     { data: goals },
     { data: contributions },
     { data: recurring },
+    { data: momoAdvance },
   ] = await Promise.all([
     supabase
       .from("entries")
@@ -94,6 +95,10 @@ export async function POST(req: NextRequest) {
       .from("recurring_rules")
       .select("type, cat, amount, frequency, next_run_date, active")
       .eq("active", true),
+    supabase
+      .from("momo_advance_transactions")
+      .select("kind, amount, date")
+      .order("date", { ascending: false }),
   ]);
 
   const catLabel = (key: string) =>
@@ -103,6 +108,7 @@ export async function POST(req: NextRequest) {
   const budgetSummary = summarizeBudgets(budgets ?? [], catLabel);
   const savingsSummary = summarizeSavings(goals ?? [], contributions ?? []);
   const recurringSummary = summarizeRecurring(recurring ?? [], catLabel);
+  const momoAdvanceSummary = summarizeMomoAdvance(momoAdvance ?? []);
 
   const response = await anthropic.messages.create({
     model: "claude-sonnet-4-5",
@@ -124,7 +130,10 @@ SAVINGS GOALS:
 ${savingsSummary}
 
 ACTIVE RECURRING ENTRIES:
-${recurringSummary}`,
+${recurringSummary}
+
+MOMO ADVANCE:
+${momoAdvanceSummary}`,
     messages: safeMessages.map((m) => ({ role: m.role, content: m.content })),
   });
 
@@ -202,4 +211,24 @@ function summarizeRecurring(
         `${r.type} | ${catLabel(r.cat)} | UGX ${r.amount} | ${r.frequency} | next on ${r.next_run_date}`
     )
     .join("\n");
+}
+
+function summarizeMomoAdvance(
+  transactions: { kind: string; amount: number; date: string }[]
+) {
+  let borrowed = 0;
+  let repaid = 0;
+  let fees = 0;
+  for (const transaction of transactions) {
+    if (transaction.kind === "advance") borrowed += transaction.amount;
+    if (transaction.kind === "repayment") repaid += transaction.amount;
+    if (transaction.kind === "fee") fees += transaction.amount;
+  }
+  const outstanding = Math.max(borrowed + fees - repaid, 0);
+  return [
+    `Outstanding: UGX ${outstanding}`,
+    `Total borrowed: UGX ${borrowed}`,
+    `Total repaid: UGX ${repaid}`,
+    `Fees: UGX ${fees}`,
+  ].join("\n");
 }

@@ -1,4 +1,8 @@
-import type { Entry, SavingsContribution } from "@/lib/types";
+import type {
+  Entry,
+  MomoAdvanceTransaction,
+  SavingsContribution,
+} from "@/lib/types";
 
 function monthKey(iso: string): string {
   return iso.slice(0, 7); // "YYYY-MM"
@@ -30,13 +34,15 @@ export interface Stats {
   businessVsPersonal: { business: number; personal: number };
   /** net savings deposits this month; withdrawals reduce this amount */
   savingsThisMonth: number;
+  momoRepaymentsThisMonth: number;
   mom: MonthComparison;
 }
 
 export function computeStats(
   entries: Entry[],
   today = new Date(),
-  contributions: SavingsContribution[] = []
+  contributions: SavingsContribution[] = [],
+  momoTransactions: MomoAdvanceTransaction[] = []
 ): Stats {
   const thisMonthKey = monthKey(today.toISOString());
   const lastMonthKey = monthKey(shiftMonth(today, -1).toISOString());
@@ -73,12 +79,30 @@ export function computeStats(
   const savingsLastMonth = contributions
     .filter((contribution) => monthKey(contribution.date) === lastMonthKey)
     .reduce((total, contribution) => total + contribution.amount, 0);
+  const momoRepaymentsThisMonth = momoTransactions
+    .filter(
+      (transaction) =>
+        transaction.kind === "repayment" &&
+        monthKey(transaction.date) === thisMonthKey
+    )
+    .reduce((total, transaction) => total + transaction.amount, 0);
+  const momoRepaymentsLastMonth = momoTransactions
+    .filter(
+      (transaction) =>
+        transaction.kind === "repayment" &&
+        monthKey(transaction.date) === lastMonthKey
+    )
+    .reduce((total, transaction) => total + transaction.amount, 0);
   const expenseThisMonth = Math.max(
-    sum(thisMonthEntries, "expense") + savingsThisMonth,
+    sum(thisMonthEntries, "expense") +
+      savingsThisMonth +
+      momoRepaymentsThisMonth,
     0
   );
   const expenseLastMonth = Math.max(
-    sum(lastMonthEntries, "expense") + savingsLastMonth,
+    sum(lastMonthEntries, "expense") +
+      savingsLastMonth +
+      momoRepaymentsLastMonth,
     0
   );
 
@@ -87,6 +111,7 @@ export function computeStats(
     expenseByCategoryKey,
     businessVsPersonal,
     savingsThisMonth: Math.max(savingsThisMonth, 0),
+    momoRepaymentsThisMonth,
     mom: {
       incomeThisMonth,
       incomeLastMonth,

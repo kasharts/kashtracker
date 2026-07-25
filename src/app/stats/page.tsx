@@ -2,6 +2,7 @@ import { TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { getEntries } from "@/lib/data/entries";
 import { getCategories } from "@/lib/data/categories";
 import { getSavingsContributions } from "@/lib/data/savings";
+import { getMomoAdvanceTransactions } from "@/lib/data/momo-advance";
 import { computeStats } from "@/lib/stats";
 import { StatBar } from "@/components/StatBar";
 import { BottomNav } from "@/components/BottomNav";
@@ -27,12 +28,19 @@ function ChangeBadge({ pct }: { pct: number | null }) {
 }
 
 export default async function StatsPage() {
-  const [entries, categories, contributions] = await Promise.all([
+  const [entries, categories, contributions, momoTransactions] =
+    await Promise.all([
     getEntries(2000),
     getCategories(),
     getSavingsContributions(),
+    getMomoAdvanceTransactions(),
   ]);
-  const stats = computeStats(entries, new Date(), contributions);
+  const stats = computeStats(
+    entries,
+    new Date(),
+    contributions,
+    momoTransactions
+  );
 
   const incomeCategories = categories
     .filter((c) => c.type === "income")
@@ -48,6 +56,7 @@ export default async function StatsPage() {
   const maxExpense = Math.max(
     ...Object.values(stats.expenseByCategoryKey),
     stats.savingsThisMonth,
+    stats.momoRepaymentsThisMonth,
     1
   );
   const maxSplit = Math.max(
@@ -118,6 +127,12 @@ export default async function StatsPage() {
               amount={stats.savingsThisMonth}
               max={maxExpense}
               colorClass="bg-gold"
+            />
+            <StatBar
+              label="MoMo Advance repayment"
+              amount={stats.momoRepaymentsThisMonth}
+              max={maxExpense}
+              colorClass="bg-expense"
             />
           </div>
         </section>

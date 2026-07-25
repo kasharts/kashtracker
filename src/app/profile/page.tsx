@@ -1,5 +1,13 @@
 import Link from "next/link";
-import { User, Tag, Repeat, PiggyBank, Target, ChevronRight } from "lucide-react";
+import {
+  User,
+  Tag,
+  Repeat,
+  PiggyBank,
+  Target,
+  BadgeDollarSign,
+  ChevronRight,
+} from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/lib/actions/auth";
 import { ResetDataButton } from "@/components/ResetDataButton";
@@ -91,6 +99,24 @@ export default async function ProfilePage() {
             <p className="text-sm font-semibold text-foreground">Savings goals</p>
             <p className="text-xs text-muted">
               Track progress toward things you&apos;re saving up for
+            </p>
+          </div>
+          <ChevronRight size={16} className="text-muted" />
+        </Link>
+
+        <Link
+          href="/momo-advance"
+          className="flex items-center gap-3 rounded-3xl bg-surface p-5 ring-1 ring-border transition active:opacity-70"
+        >
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-background text-foreground">
+            <BadgeDollarSign size={18} />
+          </div>
+          <div className="flex-1">
+            <p className="text-sm font-semibold text-foreground">
+              MoMo Advance
+            </p>
+            <p className="text-xs text-muted">
+              Track loans and automatic Kash Arts repayments
             </p>
           </div>
           <ChevronRight size={16} className="text-muted" />

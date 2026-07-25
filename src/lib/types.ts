@@ -64,3 +64,15 @@ export interface SavingsContribution {
   // Nullable only for contributions logged before this field existed.
   linkedCat: string | null;
 }
+
+export type MomoAdvanceTransactionKind = "advance" | "repayment" | "fee";
+
+export interface MomoAdvanceTransaction {
+  id: string;
+  kind: MomoAdvanceTransactionKind;
+  amount: number;
+  date: string;
+  note: string;
+  linkedCat: string | null;
+  sourceEntryId: string | null;
+}

@@ -1,0 +1,56 @@
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { BottomNav } from "@/components/BottomNav";
+import { MomoAdvanceManager } from "@/components/MomoAdvanceManager";
+import { getCategories } from "@/lib/data/categories";
+import { getEntries } from "@/lib/data/entries";
+import {
+  getMomoAdvanceTransactions,
+  momoAdvanceSummary,
+} from "@/lib/data/momo-advance";
+import {
+  availableByIncomeCat,
+  getSavingsContributions,
+} from "@/lib/data/savings";
+
+export default async function MomoAdvancePage() {
+  const [transactions, entries, savings, categories] = await Promise.all([
+    getMomoAdvanceTransactions(),
+    getEntries(2000),
+    getSavingsContributions(),
+    getCategories(),
+  ]);
+  const incomeCategories = categories
+    .filter((category) => category.type === "income")
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+
+  return (
+    <>
+      <main className="flex-1 space-y-6 px-4 pb-32 pt-6">
+        <header className="flex items-center gap-3">
+          <Link
+            href="/profile"
+            aria-label="Back"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-surface text-foreground ring-1 ring-border"
+          >
+            <ArrowLeft size={16} />
+          </Link>
+          <div>
+            <h1 className="text-lg font-semibold text-foreground">
+              MoMo Advance
+            </h1>
+            <p className="text-xs text-muted">Track what you borrow and repay</p>
+          </div>
+        </header>
+
+        <MomoAdvanceManager
+          transactions={transactions}
+          summary={momoAdvanceSummary(transactions)}
+          incomeCategories={incomeCategories}
+          walletByCat={availableByIncomeCat(entries, savings, transactions)}
+        />
+      </main>
+      <BottomNav />
+    </>
+  );
+}

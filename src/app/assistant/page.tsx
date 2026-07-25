@@ -2,18 +2,21 @@ import { getEntries, isThisMonth } from "@/lib/data/entries";
 import { getCategories } from "@/lib/data/categories";
 import { getBudgets } from "@/lib/data/budgets";
 import { getSavingsGoals, getSavingsContributions, totalsByGoal } from "@/lib/data/savings";
+import { getMomoAdvanceTransactions } from "@/lib/data/momo-advance";
 import { computeInsights } from "@/lib/insights";
 import { AssistantChat } from "@/components/AssistantChat";
 import { BottomNav } from "@/components/BottomNav";
 
 export default async function AssistantPage() {
-  const [entries, categories, budgets, goals, contributions] = await Promise.all([
-    getEntries(2000),
-    getCategories(),
-    getBudgets(),
-    getSavingsGoals(),
-    getSavingsContributions(),
-  ]);
+  const [entries, categories, budgets, goals, contributions, momoTransactions] =
+    await Promise.all([
+      getEntries(2000),
+      getCategories(),
+      getBudgets(),
+      getSavingsGoals(),
+      getSavingsContributions(),
+      getMomoAdvanceTransactions(),
+    ]);
 
   const spendByCat: Record<string, number> = {};
   for (const e of entries) {
@@ -29,6 +32,7 @@ export default async function AssistantPage() {
     goals,
     totalsByGoal: totalsByGoal(contributions),
     contributions,
+    momoTransactions,
   });
 
   return (
