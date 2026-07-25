@@ -213,6 +213,7 @@ function GoalCard({
   if (removed) return null;
 
   const pct = goal.targetAmount > 0 ? (saved / goal.targetAmount) * 100 : 0;
+  const displayPct = Math.max(0, Math.round(pct));
   const complete = pct >= 100;
 
   return (
@@ -220,10 +221,15 @@ function GoalCard({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-foreground">{goal.name}</p>
-          <p className="text-xs text-muted">
-            {formatUGX(saved)} of {formatUGX(goal.targetAmount)}
-            {goal.targetDate ? ` · by ${goal.targetDate}` : ""}
-          </p>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted">
+            <span>
+              {formatUGX(saved)} of {formatUGX(goal.targetAmount)}
+            </span>
+            <span className="font-semibold text-foreground">
+              {displayPct}% complete
+            </span>
+            {goal.targetDate && <span>by {goal.targetDate}</span>}
+          </div>
         </div>
         {complete && (
           <span className="flex shrink-0 items-center gap-1 rounded-full bg-gold/20 px-2 py-1 text-[10px] font-semibold text-gold">
@@ -298,6 +304,10 @@ export function SavingsManager({
 
   const totalSaved = Object.values(totalsByGoal).reduce((s, v) => s + v, 0);
   const totalTarget = goals.reduce((s, g) => s + g.targetAmount, 0);
+  const totalPct =
+    totalTarget > 0
+      ? Math.max(0, Math.round((totalSaved / totalTarget) * 100))
+      : 0;
 
   return (
     <div className="space-y-4">
@@ -306,7 +316,7 @@ export function SavingsManager({
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-gold">
             <Target size={18} />
           </div>
-          <div>
+          <div className="min-w-0 flex-1">
             <p className="text-xs text-white/50">Total saved</p>
             <p className="text-lg font-semibold">
               {formatUGX(totalSaved)}
@@ -314,6 +324,15 @@ export function SavingsManager({
                 of {formatUGX(totalTarget)}
               </span>
             </p>
+            <div className="mt-2 flex items-center gap-2">
+              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
+                <div
+                  className="h-full rounded-full bg-gold"
+                  style={{ width: `${Math.min(totalPct, 100)}%` }}
+                />
+              </div>
+              <span className="text-xs font-semibold text-gold">{totalPct}%</span>
+            </div>
           </div>
         </div>
       )}

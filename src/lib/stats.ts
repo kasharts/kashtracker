@@ -1,4 +1,4 @@
-import type { Entry } from "@/lib/types";
+import type { Entry, SavingsContribution } from "@/lib/types";
 
 function monthKey(iso: string): string {
   return iso.slice(0, 7); // "YYYY-MM"
@@ -28,10 +28,16 @@ export interface Stats {
   /** expense entries this month, summed by category key */
   expenseByCategoryKey: Record<string, number>;
   businessVsPersonal: { business: number; personal: number };
+  /** net savings deposits this month; withdrawals reduce this amount */
+  savingsThisMonth: number;
   mom: MonthComparison;
 }
 
-export function computeStats(entries: Entry[], today = new Date()): Stats {
+export function computeStats(
+  entries: Entry[],
+  today = new Date(),
+  contributions: SavingsContribution[] = []
+): Stats {
   const thisMonthKey = monthKey(today.toISOString());
   const lastMonthKey = monthKey(shiftMonth(today, -1).toISOString());
 
@@ -61,13 +67,26 @@ export function computeStats(entries: Entry[], today = new Date()): Stats {
 
   const incomeThisMonth = sum(thisMonthEntries, "income");
   const incomeLastMonth = sum(lastMonthEntries, "income");
-  const expenseThisMonth = sum(thisMonthEntries, "expense");
-  const expenseLastMonth = sum(lastMonthEntries, "expense");
+  const savingsThisMonth = contributions
+    .filter((contribution) => monthKey(contribution.date) === thisMonthKey)
+    .reduce((total, contribution) => total + contribution.amount, 0);
+  const savingsLastMonth = contributions
+    .filter((contribution) => monthKey(contribution.date) === lastMonthKey)
+    .reduce((total, contribution) => total + contribution.amount, 0);
+  const expenseThisMonth = Math.max(
+    sum(thisMonthEntries, "expense") + savingsThisMonth,
+    0
+  );
+  const expenseLastMonth = Math.max(
+    sum(lastMonthEntries, "expense") + savingsLastMonth,
+    0
+  );
 
   return {
     incomeByCategoryKey,
     expenseByCategoryKey,
     businessVsPersonal,
+    savingsThisMonth: Math.max(savingsThisMonth, 0),
     mom: {
       incomeThisMonth,
       incomeLastMonth,

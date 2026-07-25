@@ -1,4 +1,10 @@
-import type { Budget, Category, Entry, SavingsGoal } from "@/lib/types";
+import type {
+  Budget,
+  Category,
+  Entry,
+  SavingsContribution,
+  SavingsGoal,
+} from "@/lib/types";
 import { computeStats } from "@/lib/stats";
 import { formatUGX } from "@/lib/format";
 
@@ -20,6 +26,7 @@ export function computeInsights({
   spendByCat,
   goals,
   totalsByGoal,
+  contributions = [],
   today = new Date(),
 }: {
   entries: Entry[];
@@ -28,6 +35,7 @@ export function computeInsights({
   spendByCat: Record<string, number>;
   goals: SavingsGoal[];
   totalsByGoal: Record<string, number>;
+  contributions?: SavingsContribution[];
   today?: Date;
 }): Insight[] {
   const insights: Insight[] = [];
@@ -86,7 +94,7 @@ export function computeInsights({
     }
   }
 
-  const stats = computeStats(entries, today);
+  const stats = computeStats(entries, today, contributions);
 
   if (stats.mom.expenseChangePct !== null && stats.mom.expenseChangePct >= 20) {
     insights.push({

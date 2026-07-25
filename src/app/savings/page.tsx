@@ -34,9 +34,9 @@ export default async function SavingsPage() {
         </header>
 
         <p className="text-sm text-muted">
-          Deposits pull from an income category&apos;s available balance;
-          withdrawals are earmarked for an expense category and offset that
-          category&apos;s budget for the month.
+          Deposits count as outflows: they reduce your net balance and the
+          selected income wallet. Withdrawals release that money and can be
+          earmarked for an expense category.
         </p>
 
         <SavingsManager

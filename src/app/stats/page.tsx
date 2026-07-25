@@ -1,6 +1,7 @@
 import { TrendingUp, TrendingDown, Minus } from "lucide-react";
 import { getEntries } from "@/lib/data/entries";
 import { getCategories } from "@/lib/data/categories";
+import { getSavingsContributions } from "@/lib/data/savings";
 import { computeStats } from "@/lib/stats";
 import { StatBar } from "@/components/StatBar";
 import { BottomNav } from "@/components/BottomNav";
@@ -26,11 +27,12 @@ function ChangeBadge({ pct }: { pct: number | null }) {
 }
 
 export default async function StatsPage() {
-  const [entries, categories] = await Promise.all([
+  const [entries, categories, contributions] = await Promise.all([
     getEntries(2000),
     getCategories(),
+    getSavingsContributions(),
   ]);
-  const stats = computeStats(entries);
+  const stats = computeStats(entries, new Date(), contributions);
 
   const incomeCategories = categories
     .filter((c) => c.type === "income")
@@ -45,6 +47,7 @@ export default async function StatsPage() {
   );
   const maxExpense = Math.max(
     ...Object.values(stats.expenseByCategoryKey),
+    stats.savingsThisMonth,
     1
   );
   const maxSplit = Math.max(
@@ -69,7 +72,7 @@ export default async function StatsPage() {
             </div>
           </div>
           <div className="rounded-3xl bg-surface p-4 ring-1 ring-border">
-            <p className="text-xs text-muted">Spent this month</p>
+            <p className="text-xs text-muted">Outflows this month</p>
             <p className="mt-1 text-lg font-semibold text-expense">
               {formatUGX(stats.mom.expenseThisMonth)}
             </p>
@@ -98,7 +101,7 @@ export default async function StatsPage() {
 
         <section className="space-y-4 rounded-3xl bg-surface p-5 ring-1 ring-border">
           <h2 className="text-sm font-semibold text-foreground">
-            Spend by category
+            Outflows by category
           </h2>
           <div className="space-y-3">
             {expenseCategories.map((c) => (
@@ -110,6 +113,12 @@ export default async function StatsPage() {
                 color={c.color}
               />
             ))}
+            <StatBar
+              label="Savings"
+              amount={stats.savingsThisMonth}
+              max={maxExpense}
+              colorClass="bg-gold"
+            />
           </div>
         </section>
 

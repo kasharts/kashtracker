@@ -47,7 +47,7 @@ export function BalanceCard({
           <div className="flex items-center gap-1.5 text-expense">
             <ArrowUpRight size={14} strokeWidth={2.5} />
             <span className="text-xs font-medium text-white/50">
-              Spent (this month)
+              Outflows (this month)
             </span>
           </div>
           <p className="mt-1 text-base font-semibold">

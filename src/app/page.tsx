@@ -6,7 +6,10 @@ import { BottomNav } from "@/components/BottomNav";
 import { createClient } from "@/lib/supabase/server";
 import { getEntries, isThisMonth } from "@/lib/data/entries";
 import { getCategories, categoriesByTypeKey } from "@/lib/data/categories";
-import { getSavingsContributions } from "@/lib/data/savings";
+import {
+  availableByIncomeCat,
+  getSavingsContributions,
+} from "@/lib/data/savings";
 
 export default async function HomePage() {
   const supabase = await createClient();
@@ -43,6 +46,10 @@ export default async function HomePage() {
   const expenseThisMonth = expenses
     .filter((e) => isThisMonth(e.date))
     .reduce((sum, e) => sum + e.amount, 0);
+  const savingsThisMonth = contributions
+    .filter((contribution) => isThisMonth(contribution.date))
+    .reduce((sum, contribution) => sum + contribution.amount, 0);
+  const outflowThisMonth = Math.max(expenseThisMonth + savingsThisMonth, 0);
 
   const incomeAmountsByKey: Record<string, number> = {};
   for (const e of income) {
@@ -75,16 +82,17 @@ export default async function HomePage() {
         <BalanceCard
           balance={balance}
           incomeThisMonth={incomeThisMonth}
-          expenseThisMonth={expenseThisMonth}
+          expenseThisMonth={outflowThisMonth}
         />
 
         <section>
           <h2 className="mb-3 text-sm font-semibold text-foreground">
-            Income sources (this month)
+            Income wallets
           </h2>
           <IncomeSources
             categories={incomeCategories}
-            amountsByKey={incomeAmountsByKey}
+            earnedThisMonthByKey={incomeAmountsByKey}
+            walletByKey={availableByIncomeCat(entries, contributions)}
           />
         </section>
 

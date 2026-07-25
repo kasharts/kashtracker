@@ -28,6 +28,7 @@ export default async function AssistantPage() {
     spendByCat,
     goals,
     totalsByGoal: totalsByGoal(contributions),
+    contributions,
   });
 
   return (
