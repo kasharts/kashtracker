@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextRequest, NextResponse } from "next/server";
+import { answerFinancialQuestionLocally } from "@/lib/assistant-fallback";
 import { createClient } from "@/lib/supabase/server";
 
 // Server-side AI Assistant route. The Anthropic API key never reaches the
@@ -8,21 +9,10 @@ import { createClient } from "@/lib/supabase/server";
 // entries from Supabase (scoped by RLS to auth.uid()) and passes an
 // aggregated summary to Claude as context for each request.
 
-const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY,
-});
-
 const MAX_MESSAGES = 20;
 const MAX_MESSAGE_CHARS = 2_000;
 
 export async function POST(req: NextRequest) {
-  if (!process.env.ANTHROPIC_API_KEY) {
-    return NextResponse.json(
-      { error: "The assistant is not configured." },
-      { status: 503 }
-    );
-  }
-
   let body: unknown;
   try {
     body = await req.json();
@@ -90,14 +80,16 @@ export async function POST(req: NextRequest) {
     supabase.from("categories").select("type, key, label"),
     supabase.from("budgets").select("cat, amount"),
     supabase.from("savings_goals").select("id, name, target_amount, target_date"),
-    supabase.from("savings_contributions").select("goal_id, amount"),
+    supabase
+      .from("savings_contributions")
+      .select("goal_id, amount, date, linked_cat"),
     supabase
       .from("recurring_rules")
       .select("type, cat, amount, frequency, next_run_date, active")
       .eq("active", true),
     supabase
       .from("momo_advance_transactions")
-      .select("kind, amount, date")
+      .select("kind, amount, date, linked_cat")
       .order("date", { ascending: false }),
   ]);
 
@@ -109,11 +101,28 @@ export async function POST(req: NextRequest) {
   const savingsSummary = summarizeSavings(goals ?? [], contributions ?? []);
   const recurringSummary = summarizeRecurring(recurring ?? [], catLabel);
   const momoAdvanceSummary = summarizeMomoAdvance(momoAdvance ?? []);
+  const lastQuestion =
+    [...safeMessages].reverse().find((message) => message.role === "user")
+      ?.content ?? "";
+  const localReply = answerFinancialQuestionLocally(lastQuestion, {
+    entries: entries ?? [],
+    contributions: contributions ?? [],
+    momoTransactions: momoAdvance ?? [],
+    categories: categories ?? [],
+  });
 
-  const response = await anthropic.messages.create({
-    model: "claude-sonnet-4-5",
-    max_tokens: 1024,
-    system: `You are Kash's personal finance assistant inside Kash Tracker.
+  if (!process.env.ANTHROPIC_API_KEY) {
+    return NextResponse.json({ reply: localReply, mode: "local" });
+  }
+
+  try {
+    const anthropic = new Anthropic({
+      apiKey: process.env.ANTHROPIC_API_KEY,
+    });
+    const response = await anthropic.messages.create({
+      model: "claude-sonnet-4-5",
+      max_tokens: 1024,
+      system: `You are Kash's personal finance assistant inside Kash Tracker.
 Answer questions about the user's own income and spending using ONLY the
 data provided below. Amounts are in UGX. Be concise and concrete — cite
 numbers from the data rather than speaking in generalities. If something
@@ -134,15 +143,25 @@ ${recurringSummary}
 
 MOMO ADVANCE:
 ${momoAdvanceSummary}`,
-    messages: safeMessages.map((m) => ({ role: m.role, content: m.content })),
-  });
+      messages: safeMessages.map((m) => ({ role: m.role, content: m.content })),
+    });
 
-  const text = response.content
-    .filter((block) => block.type === "text")
-    .map((block) => (block.type === "text" ? block.text : ""))
-    .join("\n");
+    const text = response.content
+      .filter((block) => block.type === "text")
+      .map((block) => (block.type === "text" ? block.text : ""))
+      .join("\n");
 
-  return NextResponse.json({ reply: text });
+    return NextResponse.json({ reply: text, mode: "ai" });
+  } catch (error) {
+    const status =
+      typeof error === "object" && error !== null && "status" in error
+        ? String((error as { status: unknown }).status)
+        : "unknown";
+    console.error(
+      `Assistant provider unavailable (status ${status}); using local answer.`
+    );
+    return NextResponse.json({ reply: localReply, mode: "local" });
+  }
 }
 
 function summarizeEntries(
