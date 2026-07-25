@@ -37,7 +37,7 @@ export default async function AssistantPage() {
 
   return (
     <>
-      <main className="flex flex-1 flex-col px-4 pb-32 pt-6">
+      <main className="flex flex-1 flex-col px-5 pb-28 pt-5">
         <AssistantChat insights={insights} />
       </main>
 

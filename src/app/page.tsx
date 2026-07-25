@@ -1,4 +1,5 @@
-import { Bell } from "lucide-react";
+import { Bell, Sparkles } from "lucide-react";
+import Link from "next/link";
 import { BalanceCard } from "@/components/BalanceCard";
 import { IncomeSources } from "@/components/IncomeSources";
 import { RecentActivity } from "@/components/RecentActivity";
@@ -78,20 +79,36 @@ export default async function HomePage() {
 
   return (
     <>
-      <main className="flex-1 space-y-6 px-4 pb-32 pt-6">
+      <main className="flex-1 space-y-6 px-5 pb-28 pt-5">
         <header className="flex items-center justify-between">
-          <div>
-            <p className="text-sm text-muted">Welcome back</p>
-            <h1 className="text-lg font-semibold capitalize text-foreground">
-              {firstName}
-            </h1>
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white p-1 text-sm font-bold text-ink ring-2 ring-white/15">
+              <div className="flex h-full w-full items-center justify-center rounded-full bg-gold">
+                {firstName.slice(0, 1).toUpperCase()}
+              </div>
+            </div>
+            <div>
+              <p className="text-[10px] text-white/40">Welcome back</p>
+              <h1 className="text-sm font-semibold capitalize text-foreground">
+                {firstName}
+              </h1>
+            </div>
           </div>
-          <button
-            aria-label="Notifications"
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-foreground ring-1 ring-border"
-          >
-            <Bell size={18} />
-          </button>
+          <div className="flex items-center gap-2">
+            <Link
+              href="/assistant"
+              aria-label="AI Assistant"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink"
+            >
+              <Sparkles size={16} />
+            </Link>
+            <button
+              aria-label="Notifications"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink"
+            >
+              <Bell size={16} />
+            </button>
+          </div>
         </header>
 
         <BalanceCard
@@ -101,9 +118,14 @@ export default async function HomePage() {
         />
 
         <section>
-          <h2 className="mb-3 text-sm font-semibold text-foreground">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-foreground">
             Income wallets
-          </h2>
+            </h2>
+            <Link href="/categories" className="text-[10px] text-white/40">
+              View all
+            </Link>
+          </div>
           <IncomeSources
             categories={incomeCategories}
             earnedThisMonthByKey={incomeAmountsByKey}

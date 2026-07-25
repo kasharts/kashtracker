@@ -26,7 +26,7 @@ function BudgetRow({
   const near = pct >= 80 && pct < 100;
 
   return (
-    <div className="rounded-2xl border border-border bg-background p-4">
+    <div className="kash-card rounded-[1.5rem] p-4">
       <div className="flex items-center gap-3">
         <div
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
@@ -138,7 +138,7 @@ export function BudgetManager({
 }) {
   if (categories.length === 0) {
     return (
-      <div className="rounded-3xl bg-surface p-6 text-center ring-1 ring-border">
+      <div className="kash-card rounded-[1.75rem] p-6 text-center">
         <p className="text-sm text-muted">
           Add an expense category first, then set a monthly budget for it here.
         </p>

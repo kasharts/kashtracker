@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#17181c",
+  themeColor: "#10160e",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
@@ -37,7 +37,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} h-full antialiased`}>
       <body className="min-h-dvh bg-background text-foreground">
-        <div className="relative mx-auto flex min-h-dvh w-full max-w-md flex-col bg-background">
+        <div className="app-shell relative mx-auto flex min-h-dvh w-full max-w-md flex-col">
           {children}
         </div>
       </body>

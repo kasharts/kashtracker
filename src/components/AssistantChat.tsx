@@ -16,9 +16,9 @@ const SUGGESTIONS = [
 ];
 
 const TONE_STYLES: Record<Insight["tone"], { icon: typeof Info; className: string }> = {
-  warning: { icon: TriangleAlert, className: "border-expense/30 bg-expense/5 text-expense" },
-  success: { icon: PartyPopper, className: "border-income/30 bg-income/5 text-income" },
-  info: { icon: Info, className: "border-border bg-background text-foreground" },
+  warning: { icon: TriangleAlert, className: "border-expense/30 bg-expense/10 text-expense" },
+  success: { icon: PartyPopper, className: "border-income/20 bg-income/10 text-income" },
+  info: { icon: Info, className: "border-border bg-white/5 text-foreground" },
 };
 
 function InsightCard({ insight }: { insight: Insight }) {
@@ -82,11 +82,18 @@ export function AssistantChat({ insights }: { insights: Insight[] }) {
 
   return (
     <>
-      <header className="mb-4 flex items-center gap-2">
-        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-ink text-gold">
-          <Sparkles size={16} />
+      <header className="mb-5 flex items-center gap-3">
+        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink">
+          <Sparkles size={17} />
         </div>
-        <h1 className="text-lg font-semibold text-foreground">AI Assistant</h1>
+        <div>
+          <p className="text-[10px] uppercase tracking-[0.18em] text-white/35">
+            Financial intelligence
+          </p>
+          <h1 className="text-xl font-semibold tracking-tight text-foreground">
+            AI Assistant
+          </h1>
+        </div>
       </header>
 
       <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto">
@@ -115,7 +122,7 @@ export function AssistantChat({ insights }: { insights: Insight[] }) {
                   <button
                     key={s}
                     onClick={() => send(s)}
-                    className="rounded-2xl bg-surface px-4 py-3 text-left text-sm text-foreground ring-1 ring-border"
+                    className="kash-card rounded-2xl px-4 py-3 text-left text-sm text-foreground transition active:scale-[0.99]"
                   >
                     {s}
                   </button>
@@ -135,8 +142,8 @@ export function AssistantChat({ insights }: { insights: Insight[] }) {
             <div
               className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm ${
                 m.role === "user"
-                  ? "bg-ink text-white"
-                  : "bg-surface text-foreground ring-1 ring-border"
+                  ? "bg-gold text-ink"
+                  : "kash-card text-foreground"
               }`}
             >
               {m.content}
@@ -146,7 +153,7 @@ export function AssistantChat({ insights }: { insights: Insight[] }) {
 
         {loading && (
           <div className="flex justify-start">
-            <div className="rounded-2xl bg-surface px-4 py-2.5 text-sm text-muted ring-1 ring-border">
+            <div className="kash-card rounded-2xl px-4 py-2.5 text-sm text-muted">
               Thinking…
             </div>
           </div>
@@ -160,19 +167,19 @@ export function AssistantChat({ insights }: { insights: Insight[] }) {
           e.preventDefault();
           send(input);
         }}
-        className="mt-4 flex items-center gap-2 rounded-full bg-surface p-1.5 ring-1 ring-border"
+        className="mt-4 flex items-center gap-2 rounded-full bg-white p-1.5 shadow-xl shadow-black/20"
       >
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Ask about your finances…"
-          className="flex-1 bg-transparent px-3 py-2 text-sm text-foreground outline-none"
+          className="flex-1 bg-transparent px-3 py-2 text-sm text-ink outline-none placeholder:text-black/35"
         />
         <button
           type="submit"
           disabled={loading || !input.trim()}
           aria-label="Send"
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-gold text-ink transition disabled:opacity-50"
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-ink text-gold transition disabled:opacity-50"
         >
           <ArrowUp size={16} strokeWidth={2.5} />
         </button>

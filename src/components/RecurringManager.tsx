@@ -99,7 +99,7 @@ export function RecurringManager({
 }) {
   if (rules.length === 0) {
     return (
-      <div className="rounded-3xl bg-surface p-6 text-center ring-1 ring-border">
+      <div className="kash-card rounded-[1.75rem] p-6 text-center">
         <p className="text-sm text-muted">
           No recurring entries yet. Check &quot;Repeat this entry&quot; when
           adding an income or expense to set one up.
@@ -109,7 +109,7 @@ export function RecurringManager({
   }
 
   return (
-    <div className="rounded-3xl bg-surface p-5 shadow-sm ring-1 ring-border">
+    <div className="kash-card rounded-[1.75rem] p-5">
       <div className="divide-y divide-border">
         {rules.map((rule) => (
           <RuleRow key={rule.id} rule={rule} categoriesByTypeKey={categoriesByTypeKey} />

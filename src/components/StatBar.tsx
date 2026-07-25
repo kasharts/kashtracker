@@ -23,7 +23,7 @@ export function StatBar({
         <span className="font-medium text-foreground">{label}</span>
         <span className="text-muted">{formatUGX(amount)}</span>
       </div>
-      <div className="h-2 w-full overflow-hidden rounded-full bg-background">
+      <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/8">
         <div
           className={`h-full rounded-full ${color ? "" : colorClass}`}
           style={{ width: `${pct}%`, backgroundColor: color }}

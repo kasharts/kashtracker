@@ -1,29 +1,88 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f2f2f4;
-  --foreground: #17181c;
+  --background: #10160e;
+  --foreground: #f3f6ed;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
-  /* Kash Tracker brand palette */
-  --color-ink: #17181c;      /* hero / balance card */
-  --color-surface: #ffffff;  /* white content cards */
-  --color-gold: #e0a62e;     /* primary action */
-  --color-income: #2fa98c;   /* income green */
-  --color-expense: #e1553f;  /* expense red/coral */
-  --color-business: #5b6ee8; /* "Business" tag indigo */
-  --color-muted: #8a8b93;
-  --color-border: #e6e6ea;
+  /* Reference-inspired olive + electric lime palette */
+  --color-ink: #0c110b;
+  --color-surface: #222b1e;
+  --color-gold: #b9f700;
+  --color-income: #b9f700;
+  --color-expense: #ff7868;
+  --color-business: #a9d95d;
+  --color-muted: #99a291;
+  --color-border: #3a4435;
 
   --font-sans: var(--font-inter);
 }
 
 body {
-  background: var(--background);
+  background: #d7d8da;
   color: var(--foreground);
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+input,
+select,
+textarea {
+  color-scheme: dark;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #737c6d;
+}
+
+.app-shell {
+  background:
+    radial-gradient(circle at 50% -6rem, rgba(160, 205, 71, 0.2), transparent 24rem),
+    linear-gradient(180deg, #172112 0%, #10160e 32%, #0c120b 100%);
+  box-shadow: 0 0 70px rgba(12, 17, 11, 0.35);
+}
+
+.kash-card {
+  background: linear-gradient(145deg, rgba(48, 60, 42, 0.96), rgba(29, 37, 26, 0.98));
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.lime-card {
+  background:
+    radial-gradient(circle at 80% 0%, rgba(255, 255, 255, 0.22), transparent 45%),
+    #b9f700;
+  color: #0c110b;
+}
+
+.glass-card {
+  background: rgba(36, 46, 31, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(18px);
+}
+
+.hide-scrollbar {
+  scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 480px) {
+  .app-shell {
+    min-height: calc(100dvh - 2rem);
+    margin-block: 1rem;
+    border-radius: 2.5rem;
+    overflow: hidden;
+  }
 }

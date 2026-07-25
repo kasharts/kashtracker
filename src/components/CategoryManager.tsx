@@ -194,7 +194,7 @@ function CategorySection({
   const [adding, setAdding] = useState(false);
 
   return (
-    <section className="space-y-3 rounded-3xl bg-surface p-5 ring-1 ring-border">
+    <section className="kash-card space-y-3 rounded-[1.75rem] p-5">
       <h2 className="text-sm font-semibold text-foreground">{title}</h2>
 
       <div className="space-y-2">

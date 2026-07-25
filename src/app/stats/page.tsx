@@ -67,22 +67,29 @@ export default async function StatsPage() {
 
   return (
     <>
-      <main className="flex-1 space-y-6 px-4 pb-32 pt-6">
-        <h1 className="text-lg font-semibold text-foreground">Stats</h1>
+      <main className="flex-1 space-y-6 px-5 pb-28 pt-5">
+        <header>
+          <p className="text-[10px] uppercase tracking-[0.2em] text-white/35">
+            Performance
+          </p>
+          <h1 className="mt-1 text-xl font-semibold tracking-tight text-foreground">
+            Statistics
+          </h1>
+        </header>
 
         <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-3xl bg-surface p-4 ring-1 ring-border">
-            <p className="text-xs text-muted">Income this month</p>
-            <p className="mt-1 text-lg font-semibold text-income">
+          <div className="lime-card rounded-[1.5rem] p-4">
+            <p className="text-[10px] font-medium text-ink/55">Income this month</p>
+            <p className="mt-1 text-lg font-semibold text-ink">
               {formatUGX(stats.mom.incomeThisMonth)}
             </p>
-            <div className="mt-1">
+            <div className="mt-1 [&_*]:text-ink/60">
               <ChangeBadge pct={stats.mom.incomeChangePct} />
             </div>
           </div>
-          <div className="rounded-3xl bg-surface p-4 ring-1 ring-border">
+          <div className="kash-card rounded-[1.5rem] p-4">
             <p className="text-xs text-muted">Outflows this month</p>
-            <p className="mt-1 text-lg font-semibold text-expense">
+            <p className="mt-1 text-lg font-semibold text-white">
               {formatUGX(stats.mom.expenseThisMonth)}
             </p>
             <div className="mt-1">
@@ -91,7 +98,7 @@ export default async function StatsPage() {
           </div>
         </div>
 
-        <section className="space-y-4 rounded-3xl bg-surface p-5 ring-1 ring-border">
+        <section className="kash-card space-y-4 rounded-[1.75rem] p-5">
           <h2 className="text-sm font-semibold text-foreground">
             Income by source
           </h2>
@@ -108,7 +115,7 @@ export default async function StatsPage() {
           </div>
         </section>
 
-        <section className="space-y-4 rounded-3xl bg-surface p-5 ring-1 ring-border">
+        <section className="kash-card space-y-4 rounded-[1.75rem] p-5">
           <h2 className="text-sm font-semibold text-foreground">
             Outflows by category
           </h2>
@@ -137,7 +144,7 @@ export default async function StatsPage() {
           </div>
         </section>
 
-        <section className="space-y-4 rounded-3xl bg-surface p-5 ring-1 ring-border">
+        <section className="kash-card space-y-4 rounded-[1.75rem] p-5">
           <h2 className="text-sm font-semibold text-foreground">
             Business vs personal spend
           </h2>

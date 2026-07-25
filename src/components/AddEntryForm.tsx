@@ -24,9 +24,15 @@ function SubmitButton() {
   );
 }
 
-export function AddEntryForm({ categories }: { categories: Category[] }) {
+export function AddEntryForm({
+  categories,
+  initialType = "expense",
+}: {
+  categories: Category[];
+  initialType?: EntryType;
+}) {
   const router = useRouter();
-  const [type, setType] = useState<EntryType>("expense");
+  const [type, setType] = useState<EntryType>(initialType);
   const [tag, setTag] = useState<EntryTag>("Personal");
   const [recurring, setRecurring] = useState(false);
   const [frequency, setFrequency] = useState<RecurringFrequency>("monthly");
@@ -87,14 +93,14 @@ export function AddEntryForm({ categories }: { categories: Category[] }) {
   }
 
   return (
-    <div className="fixed inset-0 z-30 flex flex-col justify-end bg-black/40">
-      <div className="mx-auto w-full max-w-md rounded-t-3xl bg-surface p-6 pb-8">
+    <div className="fixed inset-0 z-30 flex flex-col justify-end bg-black/70 backdrop-blur-sm">
+      <div className="kash-card mx-auto max-h-[94dvh] w-full max-w-md overflow-y-auto rounded-t-[2.25rem] p-6 pb-8">
         <div className="mb-5 flex items-center justify-between">
           <h1 className="text-lg font-semibold text-foreground">Add entry</h1>
           <button
             onClick={() => router.back()}
             aria-label="Close"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-background text-muted"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-ink"
           >
             <X size={18} />
           </button>
@@ -103,7 +109,7 @@ export function AddEntryForm({ categories }: { categories: Category[] }) {
         <button
           type="button"
           onClick={() => setShowMomoPaste((v) => !v)}
-          className="mb-4 flex w-full items-center justify-between rounded-xl border border-dashed border-border bg-background px-4 py-3 text-left"
+          className="mb-4 flex w-full items-center justify-between rounded-2xl border border-dashed border-border bg-white/4 px-4 py-3 text-left"
         >
           <span className="flex items-center gap-2 text-sm font-medium text-foreground">
             <Smartphone size={15} className="text-muted" />
@@ -138,7 +144,7 @@ export function AddEntryForm({ categories }: { categories: Category[] }) {
         )}
 
         <form action={action} className="space-y-4">
-          <div className="flex rounded-full bg-background p-1 ring-1 ring-border">
+          <div className="flex rounded-full bg-white/5 p-1 ring-1 ring-border">
             {(["expense", "income"] as const).map((t) => (
               <button
                 key={t}
@@ -150,8 +156,8 @@ export function AddEntryForm({ categories }: { categories: Category[] }) {
                 className={`flex-1 rounded-full py-2 text-sm font-medium capitalize transition ${
                   type === t
                     ? t === "income"
-                      ? "bg-income text-white"
-                      : "bg-expense text-white"
+                      ? "bg-income text-ink"
+                      : "bg-expense text-ink"
                     : "text-muted"
                 }`}
               >
@@ -174,7 +180,7 @@ export function AddEntryForm({ categories }: { categories: Category[] }) {
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
               placeholder="0"
-              className="w-full rounded-xl border border-border bg-background px-4 py-3 text-base font-semibold text-foreground outline-none focus:ring-2 focus:ring-gold"
+              className="w-full rounded-2xl border border-border bg-white/5 px-4 py-3 text-base font-semibold text-foreground outline-none focus:ring-2 focus:ring-gold"
             />
           </div>
 

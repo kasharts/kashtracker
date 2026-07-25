@@ -34,7 +34,7 @@ export function EntryRow({
         <div className="mt-0.5 flex items-center gap-1.5">
           <span className="text-xs text-muted">{meta.label}</span>
           {entry.tag === "Business" && (
-            <span className="rounded-full bg-indigo-50 px-1.5 py-0.5 text-[10px] font-medium text-business">
+            <span className="rounded-full bg-business/15 px-1.5 py-0.5 text-[10px] font-medium text-business">
               Business
             </span>
           )}

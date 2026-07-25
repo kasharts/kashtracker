@@ -10,30 +10,62 @@ export function IncomeSources({
   earnedThisMonthByKey,
   walletByKey,
 }: {
-  categories: Category[]; // income-type categories, in sortOrder
+  categories: Category[];
   earnedThisMonthByKey: Record<string, number>;
   walletByKey: Record<string, number>;
 }) {
   return (
-    <div className="flex items-start gap-4 overflow-x-auto pb-1">
-      {categories.map((c) => {
+    <div className="grid grid-cols-2 gap-3">
+      {categories.map((category, index) => {
+        const highlighted = index === 1;
         return (
-          <div key={c.id} className="flex w-28 shrink-0 flex-col items-center gap-2">
-            <div
-              className="flex h-14 w-14 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-border"
-              style={{ color: c.color }}
-            >
-              {createElement(getIcon(c.icon), { size: 20, strokeWidth: 2 })}
+          <div
+            key={category.id}
+            className={`min-w-0 rounded-[1.35rem] p-3.5 ${
+              highlighted ? "lime-card" : "kash-card"
+            }`}
+          >
+            <div className="flex items-start justify-between">
+              <div
+                className={`flex h-9 w-9 items-center justify-center rounded-full ${
+                  highlighted ? "bg-ink text-gold" : "bg-white text-ink"
+                }`}
+              >
+                {createElement(getIcon(category.icon), {
+                  size: 16,
+                  strokeWidth: 2.2,
+                })}
+              </div>
+              <span
+                className={`text-[9px] font-medium ${
+                  highlighted ? "text-ink/55" : "text-white/35"
+                }`}
+              >
+                Wallet
+              </span>
             </div>
-            <div className="text-center">
-              <p className="truncate text-xs font-medium text-foreground">
-                {c.label}
+            <div className="mt-4">
+              <p
+                className={`truncate text-[11px] font-medium ${
+                  highlighted ? "text-ink/65" : "text-white/55"
+                }`}
+              >
+                {category.label}
               </p>
-              <p className="truncate text-[11px] font-semibold text-foreground">
-                {formatUGX(walletByKey[c.key] ?? 0)}
+              <p
+                className={`mt-0.5 truncate text-base font-semibold tracking-tight ${
+                  highlighted ? "text-ink" : "text-white"
+                }`}
+              >
+                {formatUGX(walletByKey[category.key] ?? 0)}
               </p>
-              <p className="text-[10px] leading-tight text-muted">
-                Wallet · {formatUGX(earnedThisMonthByKey[c.key] ?? 0)} earned this month
+              <p
+                className={`mt-2 truncate text-[9px] ${
+                  highlighted ? "text-ink/55" : "text-white/35"
+                }`}
+              >
+                {formatUGX(earnedThisMonthByKey[category.key] ?? 0)} earned this
+                month
               </p>
             </div>
           </div>
@@ -41,13 +73,13 @@ export function IncomeSources({
       })}
       <Link
         href="/categories"
-        className="flex w-16 flex-col items-center gap-2"
+        className="flex min-h-32 flex-col items-center justify-center gap-2 rounded-[1.35rem] border border-dashed border-border text-muted transition active:scale-[0.98]"
         aria-label="Manage income sources"
       >
-        <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-dashed border-border text-muted transition active:scale-95">
-          <Plus size={20} />
+        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/8">
+          <Plus size={16} />
         </div>
-        <p className="text-center text-xs font-medium text-muted">Add</p>
+        <p className="text-center text-[11px] font-medium">Add wallet</p>
       </Link>
     </div>
   );

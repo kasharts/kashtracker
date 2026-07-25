@@ -53,7 +53,7 @@ export function HistoryList({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search notes or categories"
-          className="w-full rounded-xl border border-border bg-surface py-3 pl-10 pr-4 text-sm text-foreground outline-none focus:ring-2 focus:ring-gold"
+          className="w-full rounded-full border border-border bg-white/5 py-3 pl-10 pr-4 text-sm text-foreground outline-none focus:ring-2 focus:ring-gold"
         />
       </div>
 
@@ -70,8 +70,8 @@ export function HistoryList({
             onClick={() => setTypeFilter(f.key)}
             className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-medium transition ${
               typeFilter === f.key
-                ? "bg-ink text-white"
-                : "bg-surface text-muted ring-1 ring-border"
+                ? "bg-gold text-ink"
+                : "bg-white/5 text-muted ring-1 ring-border"
             }`}
           >
             {f.label}
@@ -90,8 +90,8 @@ export function HistoryList({
             onClick={() => setTagFilter(f.key)}
             className={`shrink-0 rounded-full px-4 py-1.5 text-xs font-medium transition ${
               tagFilter === f.key
-                ? "bg-business text-white"
-                : "bg-surface text-muted ring-1 ring-border"
+                ? "bg-white text-ink"
+                : "bg-white/5 text-muted ring-1 ring-border"
             }`}
           >
             {f.label}
@@ -99,7 +99,7 @@ export function HistoryList({
         ))}
       </div>
 
-      <div className="rounded-3xl bg-surface p-5 shadow-sm ring-1 ring-border">
+      <div className="kash-card rounded-[1.75rem] p-5">
         {filtered.length === 0 ? (
           <p className="py-8 text-center text-sm text-muted">
             No entries match your search.

@@ -117,7 +117,7 @@ function ContributionForm({
             className={`flex-1 rounded-full py-1.5 text-xs font-medium capitalize transition ${
               kind === k
                 ? k === "deposit"
-                  ? "bg-income text-white"
+                  ? "bg-income text-ink"
                   : "bg-expense text-white"
                 : "text-muted"
             }`}
@@ -217,7 +217,7 @@ function GoalCard({
   const complete = pct >= 100;
 
   return (
-    <div className="rounded-2xl border border-border bg-background p-4">
+    <div className="kash-card rounded-[1.5rem] p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-foreground">{goal.name}</p>
@@ -312,7 +312,7 @@ export function SavingsManager({
   return (
     <div className="space-y-4">
       {goals.length > 0 && (
-        <div className="flex items-center gap-3 rounded-3xl bg-ink p-5 text-white">
+        <div className="kash-card flex items-center gap-3 rounded-[1.75rem] p-5 text-white">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-gold">
             <Target size={18} />
           </div>
@@ -351,7 +351,7 @@ export function SavingsManager({
       </div>
 
       {goals.length === 0 && !adding && (
-        <div className="rounded-3xl bg-surface p-6 text-center ring-1 ring-border">
+        <div className="kash-card rounded-[1.75rem] p-6 text-center">
           <p className="text-sm text-muted">
             No savings goals yet. Create one to start tracking progress toward
             something specific.

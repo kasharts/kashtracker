@@ -21,26 +21,33 @@ export default async function ProfilePage() {
 
   return (
     <>
-      <main className="flex-1 space-y-6 px-4 pb-32 pt-6">
-        <h1 className="text-lg font-semibold text-foreground">Profile</h1>
+      <main className="flex-1 space-y-5 px-5 pb-28 pt-5">
+        <header>
+          <p className="text-[10px] uppercase tracking-[0.2em] text-white/35">
+            Account
+          </p>
+          <h1 className="mt-1 text-xl font-semibold tracking-tight text-foreground">
+            Profile
+          </h1>
+        </header>
 
-        <div className="flex items-center gap-4 rounded-3xl bg-surface p-5 ring-1 ring-border">
+        <div className="lime-card flex items-center gap-4 rounded-[1.75rem] p-5">
           <div className="flex h-14 w-14 items-center justify-center rounded-full bg-ink text-gold">
             <User size={22} />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-foreground">
+            <p className="truncate text-sm font-semibold text-ink">
               {user?.email ?? "Signed out"}
             </p>
-            <p className="text-xs text-muted">Kash Tracker account</p>
+            <p className="text-xs text-ink/55">Kash Tracker account</p>
           </div>
         </div>
 
         <Link
           href="/categories"
-          className="flex items-center gap-3 rounded-3xl bg-surface p-5 ring-1 ring-border transition active:opacity-70"
+          className="kash-card flex items-center gap-3 rounded-[1.5rem] p-4 transition active:scale-[0.99]"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-background text-foreground">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink">
             <Tag size={18} />
           </div>
           <div className="flex-1">
@@ -56,9 +63,9 @@ export default async function ProfilePage() {
 
         <Link
           href="/recurring"
-          className="flex items-center gap-3 rounded-3xl bg-surface p-5 ring-1 ring-border transition active:opacity-70"
+          className="kash-card flex items-center gap-3 rounded-[1.5rem] p-4 transition active:scale-[0.99]"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-background text-foreground">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink">
             <Repeat size={18} />
           </div>
           <div className="flex-1">
@@ -74,9 +81,9 @@ export default async function ProfilePage() {
 
         <Link
           href="/budgets"
-          className="flex items-center gap-3 rounded-3xl bg-surface p-5 ring-1 ring-border transition active:opacity-70"
+          className="kash-card flex items-center gap-3 rounded-[1.5rem] p-4 transition active:scale-[0.99]"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-background text-foreground">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink">
             <PiggyBank size={18} />
           </div>
           <div className="flex-1">
@@ -90,9 +97,9 @@ export default async function ProfilePage() {
 
         <Link
           href="/savings"
-          className="flex items-center gap-3 rounded-3xl bg-surface p-5 ring-1 ring-border transition active:opacity-70"
+          className="kash-card flex items-center gap-3 rounded-[1.5rem] p-4 transition active:scale-[0.99]"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-background text-foreground">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink">
             <Target size={18} />
           </div>
           <div className="flex-1">
@@ -106,9 +113,9 @@ export default async function ProfilePage() {
 
         <Link
           href="/momo-advance"
-          className="flex items-center gap-3 rounded-3xl bg-surface p-5 ring-1 ring-border transition active:opacity-70"
+          className="kash-card flex items-center gap-3 rounded-[1.5rem] p-4 transition active:scale-[0.99]"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-background text-foreground">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink">
             <BadgeDollarSign size={18} />
           </div>
           <div className="flex-1">
@@ -122,7 +129,7 @@ export default async function ProfilePage() {
           <ChevronRight size={16} className="text-muted" />
         </Link>
 
-        <div className="space-y-3 rounded-3xl bg-surface p-5 ring-1 ring-border">
+        <div className="kash-card space-y-3 rounded-[1.5rem] p-5">
           <h2 className="text-sm font-semibold text-foreground">Data</h2>
           <p className="text-xs text-muted">
             Permanently delete every entry you&apos;ve logged. Your account stays
@@ -134,7 +141,7 @@ export default async function ProfilePage() {
         <form action={signOut}>
           <button
             type="submit"
-            className="flex h-12 w-full items-center justify-center rounded-full bg-ink text-sm font-semibold text-white transition active:scale-[0.98]"
+            className="flex h-12 w-full items-center justify-center rounded-full bg-white text-sm font-semibold text-ink transition active:scale-[0.98]"
           >
             Sign out
           </button>

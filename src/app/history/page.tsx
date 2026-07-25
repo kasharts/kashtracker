@@ -17,10 +17,15 @@ export default async function HistoryPage({
 
   return (
     <>
-      <main className="flex-1 space-y-6 px-4 pb-32 pt-6">
-        <h1 className="text-lg font-semibold text-foreground">
-          Operations
-        </h1>
+      <main className="flex-1 space-y-6 px-5 pb-28 pt-5">
+        <header>
+          <p className="text-[10px] uppercase tracking-[0.2em] text-white/35">
+            Your money
+          </p>
+          <h1 className="mt-1 text-xl font-semibold tracking-tight text-foreground">
+            Operations
+          </h1>
+        </header>
         <HistoryList
           entries={entries}
           categoriesByTypeKey={categoriesByTypeKey(categories)}

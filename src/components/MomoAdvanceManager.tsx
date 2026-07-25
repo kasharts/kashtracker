@@ -222,7 +222,7 @@ export function MomoAdvanceManager({
 
   return (
     <div className="space-y-5">
-      <section className="rounded-3xl bg-ink p-5 text-white">
+      <section className="kash-card rounded-[1.75rem] p-5 text-white">
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-xs text-white/50">Outstanding MoMo Advance</p>
@@ -286,7 +286,7 @@ export function MomoAdvanceManager({
         <button
           type="button"
           onClick={() => setOpenForm(openForm === "advance" ? null : "advance")}
-          className="flex flex-col items-center gap-1.5 rounded-2xl bg-surface p-3 text-xs font-medium ring-1 ring-border"
+          className="flex flex-col items-center gap-1.5 rounded-2xl bg-gold p-3 text-xs font-semibold text-ink"
         >
           <Plus size={17} />
           Advance
@@ -297,7 +297,7 @@ export function MomoAdvanceManager({
           onClick={() =>
             setOpenForm(openForm === "repayment" ? null : "repayment")
           }
-          className="flex flex-col items-center gap-1.5 rounded-2xl bg-surface p-3 text-xs font-medium ring-1 ring-border disabled:opacity-40"
+          className="kash-card flex flex-col items-center gap-1.5 rounded-2xl p-3 text-xs font-medium disabled:opacity-40"
         >
           <CircleDollarSign size={17} />
           Repay
@@ -305,7 +305,7 @@ export function MomoAdvanceManager({
         <button
           type="button"
           onClick={() => setOpenForm(openForm === "fee" ? null : "fee")}
-          className="flex flex-col items-center gap-1.5 rounded-2xl bg-surface p-3 text-xs font-medium ring-1 ring-border"
+          className="kash-card flex flex-col items-center gap-1.5 rounded-2xl p-3 text-xs font-medium"
         >
           <Receipt size={17} />
           Add fee
@@ -328,7 +328,7 @@ export function MomoAdvanceManager({
       <section>
         <h2 className="mb-3 text-sm font-semibold text-foreground">History</h2>
         {transactions.length === 0 ? (
-          <div className="rounded-3xl bg-surface p-6 text-center text-sm text-muted ring-1 ring-border">
+          <div className="kash-card rounded-[1.75rem] p-6 text-center text-sm text-muted">
             No MoMo Advance activity yet.
           </div>
         ) : (
@@ -344,7 +344,7 @@ export function MomoAdvanceManager({
               return (
                 <div
                   key={transaction.id}
-                  className="flex items-center gap-3 rounded-2xl bg-surface p-4 ring-1 ring-border"
+                  className="kash-card flex items-center gap-3 rounded-2xl p-4"
                 >
                   <div
                     className={`flex h-9 w-9 items-center justify-center rounded-full ${

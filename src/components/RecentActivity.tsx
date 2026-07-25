@@ -19,13 +19,13 @@ export function RecentActivity({
   }
 
   return (
-    <div className="rounded-3xl bg-surface p-5 shadow-sm ring-1 ring-border">
+    <div className="kash-card rounded-[1.75rem] p-5">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-foreground">
+        <h2 className="text-sm font-semibold text-foreground">
           Recent activity
         </h2>
-        <Link href="/history" className="text-xs font-medium text-gold">
-          See all
+        <Link href="/history" className="text-[11px] font-medium text-white/45">
+          View all
         </Link>
       </div>
 

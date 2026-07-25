@@ -46,9 +46,9 @@ export default function LoginPage() {
     mode === "signin" ? signInAction : mode === "signup" ? signUpAction : magicAction;
 
   return (
-    <main className="flex min-h-screen flex-1 flex-col justify-center px-6 py-12">
+    <main className="flex min-h-dvh flex-1 flex-col justify-center px-6 py-12">
       <div className="mb-10 text-center">
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-ink text-xl font-bold text-gold">
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-gold text-xl font-bold text-ink shadow-xl shadow-black/20">
           K
         </div>
         <h1 className="text-xl font-semibold text-foreground">Kash Tracker</h1>
@@ -57,7 +57,7 @@ export default function LoginPage() {
         </p>
       </div>
 
-      <div className="mb-6 flex rounded-full bg-surface p-1 ring-1 ring-border">
+      <div className="mb-6 flex rounded-full bg-white/5 p-1 ring-1 ring-border">
         {(
           [
             { key: "signin", label: "Sign in" },
@@ -69,7 +69,7 @@ export default function LoginPage() {
             key={tab.key}
             onClick={() => setMode(tab.key)}
             className={`flex-1 rounded-full py-2 text-xs font-medium transition ${
-              mode === tab.key ? "bg-ink text-white" : "text-muted"
+              mode === tab.key ? "bg-white text-ink" : "text-muted"
             }`}
           >
             {tab.label}
@@ -77,7 +77,7 @@ export default function LoginPage() {
         ))}
       </div>
 
-      <form action={action} className="space-y-3 rounded-3xl bg-surface p-5 ring-1 ring-border">
+      <form action={action} className="kash-card space-y-3 rounded-[1.75rem] p-5">
         <div>
           <label className="mb-1 block text-xs font-medium text-muted">
             Email
@@ -87,7 +87,7 @@ export default function LoginPage() {
             name="email"
             required
             placeholder="you@example.com"
-            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-gold"
+            className="w-full rounded-2xl border border-border bg-white/5 px-4 py-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-gold"
           />
         </div>
 
@@ -102,7 +102,7 @@ export default function LoginPage() {
               required
               minLength={6}
               placeholder="••••••••"
-              className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-gold"
+              className="w-full rounded-2xl border border-border bg-white/5 px-4 py-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-gold"
             />
           </div>
         )}
