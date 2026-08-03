@@ -1,4 +1,4 @@
-import { getEntries } from "@/lib/data/entries";
+import { getAllEntries } from "@/lib/data/entries";
 import { getCategories, categoriesByTypeKey } from "@/lib/data/categories";
 import { HistoryList } from "@/components/HistoryList";
 import { UndoToast } from "@/components/UndoToast";
@@ -11,7 +11,7 @@ export default async function HistoryPage({
 }) {
   const { undo } = await searchParams;
   const [entries, categories] = await Promise.all([
-    getEntries(1000),
+    getAllEntries(),
     getCategories(),
   ]);
 

@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import type { MomoAdvanceTransaction } from "@/lib/types";
+import { throwDataAccessError } from "@/lib/observability";
 
 function mapRow(row: {
   id: string;
@@ -32,8 +33,7 @@ export async function getMomoAdvanceTransactions(): Promise<
     .order("created_at", { ascending: false });
 
   if (error) {
-    console.error("getMomoAdvanceTransactions failed:", error.message);
-    return [];
+    throwDataAccessError("momo_advance.list", error);
   }
 
   return (data ?? []).map(mapRow);

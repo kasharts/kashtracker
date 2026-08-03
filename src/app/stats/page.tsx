@@ -1,5 +1,5 @@
 import { TrendingUp, TrendingDown, Minus } from "lucide-react";
-import { getEntries } from "@/lib/data/entries";
+import { getAllEntries } from "@/lib/data/entries";
 import { getCategories } from "@/lib/data/categories";
 import { getSavingsContributions } from "@/lib/data/savings";
 import { getMomoAdvanceTransactions } from "@/lib/data/momo-advance";
@@ -30,7 +30,7 @@ function ChangeBadge({ pct }: { pct: number | null }) {
 export default async function StatsPage() {
   const [entries, categories, contributions, momoTransactions] =
     await Promise.all([
-    getEntries(2000),
+    getAllEntries(),
     getCategories(),
     getSavingsContributions(),
     getMomoAdvanceTransactions(),

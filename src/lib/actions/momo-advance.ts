@@ -2,13 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { getEntries } from "@/lib/data/entries";
-import { getSavingsContributions } from "@/lib/data/savings";
-import {
-  getMomoAdvanceTransactions,
-  momoAdvanceSummary,
-} from "@/lib/data/momo-advance";
-import { availableByIncomeCat } from "@/lib/data/savings";
 import { formatUGX } from "@/lib/format";
 
 export interface MomoAdvanceFormState {
@@ -97,36 +90,14 @@ export async function makeMomoRepayment(
   const linkedCat = String(formData.get("linked_cat") ?? "").trim();
   if (!linkedCat) return { error: "Choose the income wallet paying this." };
 
-  const [transactions, entries, savings] = await Promise.all([
-    getMomoAdvanceTransactions(),
-    getEntries(2000),
-    getSavingsContributions(),
-  ]);
-  const summary = momoAdvanceSummary(transactions);
-  if (amount > summary.outstanding) {
-    return {
-      error: `Only ${formatUGX(summary.outstanding)} is currently owed.`,
-    };
-  }
-
-  const wallets = availableByIncomeCat(entries, savings, transactions);
-  const available = wallets[linkedCat] ?? 0;
-  if (amount > available) {
-    return { error: `Only ${formatUGX(available)} is in that wallet.` };
-  }
-
   const date = String(
     formData.get("date") ?? new Date().toISOString().slice(0, 10)
   );
-  const { error } = await supabase.from("momo_advance_transactions").insert({
-    user_id: user.id,
-    kind: "repayment",
-    amount,
-    date,
-    linked_cat: linkedCat,
-    note:
-      String(formData.get("note") ?? "").trim() ||
-      "Manual MoMo Advance repayment",
+  const { error } = await supabase.rpc("make_momo_repayment_atomic", {
+    p_amount: amount,
+    p_date: date,
+    p_linked_cat: linkedCat,
+    p_note: String(formData.get("note") ?? "").trim(),
   });
 
   if (error) return { error: error.message };

@@ -1,4 +1,4 @@
-import { getEntries, isThisMonth } from "@/lib/data/entries";
+import { getAllEntries, isThisMonth } from "@/lib/data/entries";
 import { getCategories } from "@/lib/data/categories";
 import { getBudgets } from "@/lib/data/budgets";
 import { getSavingsGoals, getSavingsContributions, totalsByGoal } from "@/lib/data/savings";
@@ -10,7 +10,7 @@ import { BottomNav } from "@/components/BottomNav";
 export default async function AssistantPage() {
   const [entries, categories, budgets, goals, contributions, momoTransactions] =
     await Promise.all([
-      getEntries(2000),
+      getAllEntries(),
       getCategories(),
       getBudgets(),
       getSavingsGoals(),

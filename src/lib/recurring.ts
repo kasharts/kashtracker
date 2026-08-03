@@ -8,7 +8,15 @@ export function nextOccurrence(
   frequency: RecurringFrequency
 ): string {
   const [y, m, d] = iso.split("-").map(Number);
-  const date = frequency === "weekly" ? new Date(y, m - 1, d + 7) : new Date(y, m, d);
+  let date: Date;
+  if (frequency === "weekly") {
+    date = new Date(y, m - 1, d + 7);
+  } else {
+    // Clamp month-end rules to the target month's final day instead of
+    // letting Date overflow (for example, January 31 -> March 3).
+    const lastDayOfTargetMonth = new Date(y, m + 1, 0).getDate();
+    date = new Date(y, m, Math.min(d, lastDayOfTargetMonth));
+  }
   const yyyy = date.getFullYear();
   const mm = String(date.getMonth() + 1).padStart(2, "0");
   const dd = String(date.getDate()).padStart(2, "0");

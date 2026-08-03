@@ -6,7 +6,7 @@ import {
   totalsByGoal,
   availableByIncomeCat,
 } from "@/lib/data/savings";
-import { getEntries } from "@/lib/data/entries";
+import { getAllEntries } from "@/lib/data/entries";
 import { getCategories } from "@/lib/data/categories";
 import { getMomoAdvanceTransactions } from "@/lib/data/momo-advance";
 import { SavingsManager } from "@/components/SavingsManager";
@@ -17,7 +17,7 @@ export default async function SavingsPage() {
     await Promise.all([
     getSavingsGoals(),
     getSavingsContributions(),
-    getEntries(2000),
+    getAllEntries(),
     getCategories(),
     getMomoAdvanceTransactions(),
   ]);

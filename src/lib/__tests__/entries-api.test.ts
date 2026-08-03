@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   insert: vi.fn(),
   select: vi.fn(),
   single: vi.fn(),
+  rpc: vi.fn(),
 }));
 
 vi.mock("@/lib/supabase/server", () => ({
@@ -14,6 +15,7 @@ vi.mock("@/lib/supabase/server", () => ({
     auth: { getUser: mocks.getUser },
     from: mocks.from,
     storage: { from: mocks.storageFrom },
+    rpc: mocks.rpc,
   })),
 }));
 
@@ -40,6 +42,7 @@ describe("POST /api/entries", () => {
       data: { id: "entry-1" },
       error: null,
     });
+    mocks.rpc.mockResolvedValue({ data: true, error: null });
     mocks.select.mockReturnValue({ single: mocks.single });
     mocks.insert.mockReturnValue({ select: mocks.select });
     mocks.from.mockImplementation((table: string) => {

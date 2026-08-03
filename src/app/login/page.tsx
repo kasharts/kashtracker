@@ -80,10 +80,11 @@ export default function LoginPage() {
 
       <form action={action} className="kash-card space-y-3 rounded-[1.75rem] p-5">
         <div>
-          <label className="mb-1 block text-xs font-medium text-muted">
+          <label htmlFor="email" className="mb-1 block text-xs font-medium text-muted">
             Email
           </label>
           <input
+            id="email"
             type="email"
             name="email"
             required
@@ -94,10 +95,11 @@ export default function LoginPage() {
 
         {mode !== "magic" && (
           <div>
-            <label className="mb-1 block text-xs font-medium text-muted">
+            <label htmlFor="password" className="mb-1 block text-xs font-medium text-muted">
               Password
             </label>
             <input
+              id="password"
               type="password"
               name="password"
               required

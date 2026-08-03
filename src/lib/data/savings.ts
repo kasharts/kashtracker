@@ -6,6 +6,7 @@ import type {
   SavingsContribution,
 } from "@/lib/types";
 import { momoRepaymentsByIncomeCat } from "@/lib/data/momo-advance";
+import { throwDataAccessError } from "@/lib/observability";
 
 function mapGoal(row: {
   id: string;
@@ -47,8 +48,7 @@ export async function getSavingsGoals(): Promise<SavingsGoal[]> {
     .order("created_at", { ascending: false });
 
   if (error) {
-    console.error("getSavingsGoals failed:", error.message);
-    return [];
+    throwDataAccessError("savings.goals_list", error);
   }
 
   return (data ?? []).map(mapGoal);
@@ -62,8 +62,7 @@ export async function getSavingsContributions(): Promise<SavingsContribution[]> 
     .order("date", { ascending: false });
 
   if (error) {
-    console.error("getSavingsContributions failed:", error.message);
-    return [];
+    throwDataAccessError("savings.contributions_list", error);
   }
 
   return (data ?? []).map(mapContribution);

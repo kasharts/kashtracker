@@ -2,13 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { getEntries } from "@/lib/data/entries";
-import {
-  getSavingsContributions,
-  availableByIncomeCat,
-} from "@/lib/data/savings";
-import { formatUGX } from "@/lib/format";
-import { getMomoAdvanceTransactions } from "@/lib/data/momo-advance";
 
 export interface SavingsFormState {
   error?: string;
@@ -102,55 +95,13 @@ export async function addContribution(
 
   const roundedAmount = Math.round(rawAmount);
 
-  const { data: goal, error: goalError } = await supabase
-    .from("savings_goals")
-    .select("id")
-    .eq("id", goalId)
-    .eq("user_id", user.id)
-    .maybeSingle();
-
-  if (goalError) return { error: goalError.message };
-  if (!goal) return { error: "Savings goal not found." };
-
-  if (kind === "deposit") {
-    // Hard cap: can't deposit more than this income category has ever
-    // earned minus what's already been saved out of it.
-    const [entries, contributions, momoTransactions] = await Promise.all([
-      getEntries(2000),
-      getSavingsContributions(),
-      getMomoAdvanceTransactions(),
-    ]);
-    const available =
-      availableByIncomeCat(entries, contributions, momoTransactions)[
-        linkedCat
-      ] ?? 0;
-    if (roundedAmount > available) {
-      return {
-        error: `Only ${formatUGX(available)} available in that category.`,
-      };
-    }
-  } else {
-    // Can't withdraw more than the goal currently holds.
-    const { data: existing } = await supabase
-      .from("savings_contributions")
-      .select("amount")
-      .eq("goal_id", goalId)
-      .eq("user_id", user.id);
-    const saved = (existing ?? []).reduce((s, c) => s + c.amount, 0);
-    if (roundedAmount > saved) {
-      return { error: `This goal only holds ${formatUGX(saved)}.` };
-    }
-  }
-
-  const amount = kind === "withdraw" ? -roundedAmount : roundedAmount;
-
-  const { error } = await supabase.from("savings_contributions").insert({
-    user_id: user.id,
-    goal_id: goalId,
-    amount,
-    note,
-    date,
-    linked_cat: linkedCat,
+  const { error } = await supabase.rpc("add_savings_contribution_atomic", {
+    p_goal_id: goalId,
+    p_amount: roundedAmount,
+    p_kind: kind,
+    p_note: note,
+    p_date: date,
+    p_linked_cat: linkedCat,
   });
 
   if (error) return { error: error.message };

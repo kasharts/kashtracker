@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { reportServerError } from "@/lib/observability";
 
 // The "receipts" bucket is private, so viewing a file needs a short-lived
 // signed URL rather than a public one.
@@ -9,7 +10,7 @@ export async function getReceiptUrl(path: string): Promise<string | null> {
     .createSignedUrl(path, 60 * 60);
 
   if (error || !data) {
-    console.error("getReceiptUrl failed:", error?.message);
+    reportServerError("receipts.signed_url", error ?? new Error("Missing URL"));
     return null;
   }
 

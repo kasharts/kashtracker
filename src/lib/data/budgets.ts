@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import type { Budget } from "@/lib/types";
+import { throwDataAccessError } from "@/lib/observability";
 
 export async function getBudgets(): Promise<Budget[]> {
   const supabase = await createClient();
@@ -8,8 +9,7 @@ export async function getBudgets(): Promise<Budget[]> {
     .select("id, cat, amount");
 
   if (error) {
-    console.error("getBudgets failed:", error.message);
-    return [];
+    throwDataAccessError("budgets.list", error);
   }
 
   return (data ?? []) as Budget[];

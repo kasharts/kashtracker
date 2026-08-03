@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { getEntries, isThisMonth } from "@/lib/data/entries";
+import { getAllEntries, isThisMonth } from "@/lib/data/entries";
 import { getCategories } from "@/lib/data/categories";
 import { getBudgets, budgetsByCat } from "@/lib/data/budgets";
 import {
@@ -12,7 +12,7 @@ import { BottomNav } from "@/components/BottomNav";
 
 export default async function BudgetsPage() {
   const [entries, categories, budgets, contributions] = await Promise.all([
-    getEntries(2000),
+    getAllEntries(),
     getCategories(),
     getBudgets(),
     getSavingsContributions(),

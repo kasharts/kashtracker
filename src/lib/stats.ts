@@ -8,8 +8,9 @@ function monthKey(iso: string): string {
   return iso.slice(0, 7); // "YYYY-MM"
 }
 
-function shiftMonth(date: Date, delta: number): Date {
-  return new Date(date.getFullYear(), date.getMonth() + delta, 1);
+function localMonthKey(date: Date, delta = 0): string {
+  const shifted = new Date(date.getFullYear(), date.getMonth() + delta, 1);
+  return `${shifted.getFullYear()}-${String(shifted.getMonth() + 1).padStart(2, "0")}`;
 }
 
 function pctChange(current: number, previous: number): number | null {
@@ -44,8 +45,8 @@ export function computeStats(
   contributions: SavingsContribution[] = [],
   momoTransactions: MomoAdvanceTransaction[] = []
 ): Stats {
-  const thisMonthKey = monthKey(today.toISOString());
-  const lastMonthKey = monthKey(shiftMonth(today, -1).toISOString());
+  const thisMonthKey = localMonthKey(today);
+  const lastMonthKey = localMonthKey(today, -1);
 
   const thisMonthEntries = entries.filter(
     (e) => monthKey(e.date) === thisMonthKey

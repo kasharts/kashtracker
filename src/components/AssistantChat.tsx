@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { Sparkles, ArrowUp, TriangleAlert, PartyPopper, Info } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Sparkles, ArrowUp, TriangleAlert, PartyPopper, Info, ShieldCheck } from "lucide-react";
 import type { Insight } from "@/lib/insights";
 
 interface ChatMessage {
@@ -41,7 +41,21 @@ export function AssistantChat({ insights }: { insights: Insight[] }) {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [localOnly, setLocalOnly] = useState(true);
+  const [lastMode, setLastMode] = useState<"local" | "ai" | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setLocalOnly(localStorage.getItem("kash-assistant-local-only") !== "false");
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  function updateLocalOnly(enabled: boolean) {
+    setLocalOnly(enabled);
+    localStorage.setItem("kash-assistant-local-only", String(enabled));
+  }
 
   async function send(text: string) {
     const trimmed = text.trim();
@@ -57,7 +71,7 @@ export function AssistantChat({ insights }: { insights: Insight[] }) {
       const res = await fetch("/api/assistant", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next }),
+        body: JSON.stringify({ messages: next, localOnly }),
       });
 
       if (!res.ok) {
@@ -68,7 +82,8 @@ export function AssistantChat({ insights }: { insights: Insight[] }) {
         );
       }
 
-      const data = (await res.json()) as { reply: string };
+      const data = (await res.json()) as { reply: string; mode: "local" | "ai" };
+      setLastMode(data.mode);
       setMessages([...next, { role: "assistant", content: data.reply }]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
@@ -97,6 +112,33 @@ export function AssistantChat({ insights }: { insights: Insight[] }) {
       </header>
 
       <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto">
+        <div className="kash-card rounded-2xl border border-border p-3">
+          <label className="flex cursor-pointer items-start gap-3">
+            <input
+              type="checkbox"
+              checked={localOnly}
+              onChange={(event) => updateLocalOnly(event.target.checked)}
+              className="mt-0.5 h-4 w-4 accent-[var(--gold)]"
+            />
+            <span className="min-w-0">
+              <span className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                <ShieldCheck size={14} /> Local-only assistant
+              </span>
+              <span className="mt-1 block text-[11px] leading-relaxed text-muted">
+                {localOnly
+                  ? "Your financial records stay on Kash Tracker's server and are not sent to Anthropic."
+                  : "Your question and a financial summary may be sent to Anthropic. Transaction notes are never included."}
+              </span>
+            </span>
+          </label>
+        </div>
+
+        {lastMode && (
+          <p className="text-center text-[10px] text-white/35">
+            Last answer: {lastMode === "local" ? "local processing" : "Anthropic AI"}
+          </p>
+        )}
+
         {messages.length === 0 && (
           <div className="space-y-4">
             {insights.length > 0 && (

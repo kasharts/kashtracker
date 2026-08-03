@@ -1,8 +1,10 @@
 import { createClient } from "@/lib/supabase/server";
 import { materializeDueRecurring } from "@/lib/data/recurring";
 import type { Entry } from "@/lib/types";
+import { throwDataAccessError } from "@/lib/observability";
 
 const ENTRY_COLUMNS = "id, type, cat, amount, note, tag, date, receipt_path";
+const ENTRY_PAGE_SIZE = 1000;
 
 function mapRow(row: {
   id: string;
@@ -51,11 +53,39 @@ export async function getEntries(limit = 500): Promise<Entry[]> {
   }
 
   if (error) {
-    console.error("getEntries failed:", error.message);
-    return [];
+    throwDataAccessError("entries.list", error);
   }
 
   return (data ?? []).map(mapRow);
+}
+
+// Fetches the complete active ledger in bounded pages. Supabase projects
+// commonly cap a single response at 1,000 rows, so calculations must not rely
+// on one large `.limit()` call or they silently become inaccurate over time.
+export async function getAllEntries(): Promise<Entry[]> {
+  const supabase = await createClient();
+  await materializeDueRecurring();
+
+  const entries: Entry[] = [];
+  for (let offset = 0; ; offset += ENTRY_PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from("entries")
+      .select(ENTRY_COLUMNS)
+      .is("deleted_at", null)
+      .order("date", { ascending: false })
+      .order("created_at", { ascending: false })
+      .range(offset, offset + ENTRY_PAGE_SIZE - 1);
+
+    if (error) {
+      throwDataAccessError("entries.list_all", error);
+    }
+
+    const page = data ?? [];
+    entries.push(...page.map(mapRow));
+    if (page.length < ENTRY_PAGE_SIZE) break;
+  }
+
+  return entries;
 }
 
 export async function getEntry(id: string): Promise<Entry | null> {
@@ -68,8 +98,7 @@ export async function getEntry(id: string): Promise<Entry | null> {
     .maybeSingle();
 
   if (error) {
-    console.error("getEntry failed:", error.message);
-    return null;
+    throwDataAccessError("entries.get", error);
   }
 
   return data ? mapRow(data) : null;

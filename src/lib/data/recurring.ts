@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { nextOccurrence } from "@/lib/recurring";
 import type { RecurringFrequency, RecurringRule } from "@/lib/types";
+import { throwDataAccessError } from "@/lib/observability";
 
 function todayISO(): string {
   const now = new Date();
@@ -41,8 +42,7 @@ export async function getRecurringRules(): Promise<RecurringRule[]> {
     .order("created_at", { ascending: false });
 
   if (error) {
-    console.error("getRecurringRules failed:", error.message);
-    return [];
+    throwDataAccessError("recurring.list", error);
   }
 
   return (data ?? []).map(mapRow);
@@ -61,7 +61,8 @@ export async function materializeDueRecurring(): Promise<boolean> {
     .eq("active", true)
     .lte("next_run_date", today);
 
-  if (error || !due || due.length === 0) return false;
+  if (error) throwDataAccessError("recurring.due_list", error);
+  if (!due || due.length === 0) return false;
 
   let changed = false;
   for (const rule of due) {
@@ -86,16 +87,18 @@ export async function materializeDueRecurring(): Promise<boolean> {
         }
       );
       if (insertError) {
-        console.error("materializeDueRecurring insert failed:", insertError.message);
-        break;
+        throwDataAccessError("recurring.materialize", insertError);
       }
       changed = true;
       runDate = nextOccurrence(runDate, rule.frequency as RecurringFrequency);
     }
-    await supabase
+    const { error: updateError } = await supabase
       .from("recurring_rules")
       .update({ next_run_date: runDate })
       .eq("id", rule.id);
+    if (updateError) {
+      throwDataAccessError("recurring.advance_date", updateError);
+    }
   }
   return changed;
 }

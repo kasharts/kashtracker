@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import type { Category, EntryType } from "@/lib/types";
+import { throwDataAccessError } from "@/lib/observability";
 
 interface DefaultCategorySeed {
   type: EntryType;
@@ -58,8 +59,7 @@ export async function getCategories(): Promise<Category[]> {
     .order("sort_order", { ascending: true });
 
   if (error) {
-    console.error("getCategories failed:", error.message);
-    return [];
+    throwDataAccessError("categories.list", error);
   }
 
   if (data && data.length > 0) {
@@ -83,8 +83,7 @@ export async function getCategories(): Promise<Category[]> {
     .select("id, type, key, label, icon, color, sort_order");
 
   if (seedError) {
-    console.error("seeding default categories failed:", seedError.message);
-    return [];
+    throwDataAccessError("categories.seed", seedError);
   }
 
   return (seeded ?? []).map(mapRow);

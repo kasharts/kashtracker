@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { nextOccurrence } from "@/lib/recurring";
 import type { RecurringFrequency } from "@/lib/types";
+import { reportServerError } from "@/lib/observability";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 const MAX_RECEIPT_BYTES = 8 * 1024 * 1024;
 const RECEIPT_TYPES: Record<string, string> = {
@@ -29,6 +31,17 @@ export async function POST(request: Request) {
   } = await supabase.auth.getUser();
 
   if (!user) return errorResponse("Please sign in again.", 401);
+
+  const rateLimit = await checkRateLimit(supabase, "entry_write");
+  if (rateLimit === "limited") {
+    return NextResponse.json(
+      { error: "Too many saves. Wait a minute and try again." },
+      { status: 429, headers: { "Retry-After": "60" } }
+    );
+  }
+  if (rateLimit === "unavailable") {
+    return errorResponse("Saving is temporarily unavailable. Try again.", 503);
+  }
 
   const type = String(formData.get("type") ?? "");
   const cat = String(formData.get("cat") ?? "").trim();
@@ -68,7 +81,7 @@ export async function POST(request: Request) {
       .upload(receiptPath, file, { contentType: file.type });
 
     if (uploadError) {
-      console.error("Receipt upload failed:", uploadError.message);
+      reportServerError("entries.receipt_upload", uploadError);
       return errorResponse("The receipt could not be uploaded. Try again.", 500);
     }
   }
@@ -90,7 +103,7 @@ export async function POST(request: Request) {
     .single();
 
   if (insertError) {
-    console.error("Entry insert failed:", insertError.message);
+    reportServerError("entries.create", insertError);
     if (receiptPath) {
       await supabase.storage.from("receipts").remove([receiptPath]);
     }
@@ -117,7 +130,7 @@ export async function POST(request: Request) {
     // The primary entry is already safely stored. A recurrence problem
     // should not trap the user on the form or encourage a duplicate save.
     if (recurringError) {
-      console.error("Recurring rule insert failed:", recurringError.message);
+      reportServerError("entries.recurring_create", recurringError);
     }
   }
 

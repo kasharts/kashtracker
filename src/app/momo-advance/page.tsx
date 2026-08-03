@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { BottomNav } from "@/components/BottomNav";
 import { MomoAdvanceManager } from "@/components/MomoAdvanceManager";
 import { getCategories } from "@/lib/data/categories";
-import { getEntries } from "@/lib/data/entries";
+import { getAllEntries } from "@/lib/data/entries";
 import {
   getMomoAdvanceTransactions,
   momoAdvanceSummary,
@@ -16,7 +16,7 @@ import {
 export default async function MomoAdvancePage() {
   const [transactions, entries, savings, categories] = await Promise.all([
     getMomoAdvanceTransactions(),
-    getEntries(2000),
+    getAllEntries(),
     getSavingsContributions(),
     getCategories(),
   ]);

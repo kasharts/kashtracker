@@ -5,7 +5,7 @@ import { IncomeSources } from "@/components/IncomeSources";
 import { RecentActivity } from "@/components/RecentActivity";
 import { BottomNav } from "@/components/BottomNav";
 import { createClient } from "@/lib/supabase/server";
-import { getEntries, isThisMonth } from "@/lib/data/entries";
+import { getAllEntries, isThisMonth } from "@/lib/data/entries";
 import { getCategories, categoriesByTypeKey } from "@/lib/data/categories";
 import {
   availableByIncomeCat,
@@ -24,7 +24,7 @@ export default async function HomePage() {
 
   const [entries, categories, contributions, momoTransactions] =
     await Promise.all([
-    getEntries(),
+    getAllEntries(),
     getCategories(),
     getSavingsContributions(),
     getMomoAdvanceTransactions(),

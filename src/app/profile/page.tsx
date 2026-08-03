@@ -134,8 +134,8 @@ export default async function ProfilePage() {
         <div className="kash-card space-y-3 rounded-[1.5rem] p-5">
           <h2 className="text-sm font-semibold text-foreground">Data</h2>
           <p className="text-xs text-muted">
-            Permanently delete every entry you&apos;ve logged. Your account stays
-            active.
+            Permanently delete all financial records and receipts. Your account
+            stays active.
           </p>
           <ResetDataButton />
         </div>

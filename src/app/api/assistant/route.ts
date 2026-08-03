@@ -2,6 +2,13 @@ import Anthropic from "@anthropic-ai/sdk";
 import { NextRequest, NextResponse } from "next/server";
 import { answerFinancialQuestionLocally } from "@/lib/assistant-fallback";
 import { createClient } from "@/lib/supabase/server";
+import { getAllEntries } from "@/lib/data/entries";
+import {
+  externalAssistantEnabled,
+  summarizeEntriesForExternal,
+} from "@/lib/assistant-privacy";
+import { reportServerError } from "@/lib/observability";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 // Server-side AI Assistant route. The Anthropic API key never reaches the
 // browser — it's read from the server-only ANTHROPIC_API_KEY env var.
@@ -52,6 +59,10 @@ export async function POST(req: NextRequest) {
     role: "user" | "assistant";
     content: string;
   }[];
+  const localOnly =
+    typeof body === "object" && body !== null && "localOnly" in body
+      ? (body as { localOnly?: unknown }).localOnly
+      : true;
 
   const supabase = await createClient();
   const {
@@ -62,8 +73,22 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
   }
 
+  const rateLimit = await checkRateLimit(supabase, "assistant");
+  if (rateLimit === "limited") {
+    return NextResponse.json(
+      { error: "Too many assistant requests. Try again in a minute." },
+      { status: 429, headers: { "Retry-After": "60" } }
+    );
+  }
+  if (rateLimit === "unavailable") {
+    return NextResponse.json(
+      { error: "The assistant is temporarily unavailable." },
+      { status: 503 }
+    );
+  }
+
   const [
-    { data: entries },
+    entries,
     { data: categories },
     { data: budgets },
     { data: goals },
@@ -71,12 +96,7 @@ export async function POST(req: NextRequest) {
     { data: recurring },
     { data: momoAdvance },
   ] = await Promise.all([
-    supabase
-      .from("entries")
-      .select("type, cat, amount, note, tag, date")
-      .is("deleted_at", null)
-      .order("date", { ascending: false })
-      .limit(500),
+    getAllEntries(),
     supabase.from("categories").select("type, key, label"),
     supabase.from("budgets").select("cat, amount"),
     supabase.from("savings_goals").select("id, name, target_amount, target_date"),
@@ -96,7 +116,7 @@ export async function POST(req: NextRequest) {
   const catLabel = (key: string) =>
     (categories ?? []).find((c) => c.key === key && c.type === "expense")?.label ?? key;
 
-  const entrySummary = summarizeEntries(entries ?? []);
+  const entrySummary = summarizeEntriesForExternal(entries.slice(0, 500));
   const budgetSummary = summarizeBudgets(budgets ?? [], catLabel);
   const savingsSummary = summarizeSavings(goals ?? [], contributions ?? []);
   const recurringSummary = summarizeRecurring(recurring ?? [], catLabel);
@@ -105,13 +125,13 @@ export async function POST(req: NextRequest) {
     [...safeMessages].reverse().find((message) => message.role === "user")
       ?.content ?? "";
   const localReply = answerFinancialQuestionLocally(lastQuestion, {
-    entries: entries ?? [],
+    entries,
     contributions: contributions ?? [],
     momoTransactions: momoAdvance ?? [],
     categories: categories ?? [],
   });
 
-  if (!process.env.ANTHROPIC_API_KEY) {
+  if (!externalAssistantEnabled(localOnly, process.env.ANTHROPIC_API_KEY)) {
     return NextResponse.json({ reply: localReply, mode: "local" });
   }
 
@@ -157,32 +177,9 @@ ${momoAdvanceSummary}`,
       typeof error === "object" && error !== null && "status" in error
         ? String((error as { status: unknown }).status)
         : "unknown";
-    console.error(
-      `Assistant provider unavailable (status ${status}); using local answer.`
-    );
+    reportServerError("assistant.provider", error, { status });
     return NextResponse.json({ reply: localReply, mode: "local" });
   }
-}
-
-function summarizeEntries(
-  entries: {
-    type: string;
-    cat: string;
-    amount: number;
-    note: string | null;
-    tag: string;
-    date: string;
-  }[]
-) {
-  if (entries.length === 0) return "No entries recorded yet.";
-
-  const lines = entries.map(
-    (e) =>
-      `${e.date} | ${e.type} | ${e.cat} | UGX ${e.amount} | ${e.tag} | ${
-        e.note ?? ""
-      }`
-  );
-  return lines.join("\n");
 }
 
 function summarizeBudgets(
