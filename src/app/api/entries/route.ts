@@ -45,6 +45,7 @@ export async function POST(request: Request) {
 
   const type = String(formData.get("type") ?? "");
   const cat = String(formData.get("cat") ?? "").trim();
+  const sourceCat = String(formData.get("source_cat") ?? "").trim();
   const amount = Number(formData.get("amount"));
   const note = String(formData.get("note") ?? "").trim();
   const tag = String(formData.get("tag") ?? "Personal");
@@ -54,6 +55,9 @@ export async function POST(request: Request) {
     return errorResponse("Choose income or expense.");
   }
   if (!cat) return errorResponse("Choose a category.");
+  if (type === "expense" && !sourceCat) {
+    return errorResponse("Choose which income wallet is paying.");
+  }
   if (!Number.isFinite(amount) || amount <= 0) {
     return errorResponse("Enter an amount greater than 0.");
   }
@@ -93,6 +97,7 @@ export async function POST(request: Request) {
       user_id: user.id,
       type,
       cat,
+      source_cat: type === "expense" ? sourceCat : null,
       amount: roundedAmount,
       note,
       tag,
@@ -120,6 +125,7 @@ export async function POST(request: Request) {
         user_id: user.id,
         type,
         cat,
+        source_cat: type === "expense" ? sourceCat : null,
         amount: roundedAmount,
         note,
         tag,

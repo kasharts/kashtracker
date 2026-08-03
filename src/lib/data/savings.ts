@@ -80,8 +80,11 @@ export function availableByIncomeCat(
 ): Record<string, number> {
   const earned: Record<string, number> = {};
   for (const e of entries) {
-    if (e.type !== "income") continue;
-    earned[e.cat] = (earned[e.cat] ?? 0) + e.amount;
+    if (e.type === "income") {
+      earned[e.cat] = (earned[e.cat] ?? 0) + e.amount;
+    } else if (e.sourceCat) {
+      earned[e.sourceCat] = (earned[e.sourceCat] ?? 0) - e.amount;
+    }
   }
 
   const saved: Record<string, number> = {};

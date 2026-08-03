@@ -3,13 +3,15 @@ import { materializeDueRecurring } from "@/lib/data/recurring";
 import type { Entry } from "@/lib/types";
 import { throwDataAccessError } from "@/lib/observability";
 
-const ENTRY_COLUMNS = "id, type, cat, amount, note, tag, date, receipt_path";
+const ENTRY_COLUMNS =
+  "id, type, cat, source_cat, amount, note, tag, date, receipt_path";
 const ENTRY_PAGE_SIZE = 1000;
 
 function mapRow(row: {
   id: string;
   type: string;
   cat: string;
+  source_cat: string | null;
   amount: number;
   note: string;
   tag: string;
@@ -20,6 +22,7 @@ function mapRow(row: {
     id: row.id,
     type: row.type as Entry["type"],
     cat: row.cat,
+    sourceCat: row.source_cat,
     amount: row.amount,
     note: row.note,
     tag: row.tag as Entry["tag"],

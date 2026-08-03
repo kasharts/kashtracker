@@ -68,6 +68,7 @@ export async function updateEntry(
 
   const type = String(formData.get("type") ?? "expense");
   const cat = String(formData.get("cat") ?? "other");
+  const sourceCat = String(formData.get("source_cat") ?? "").trim();
   const amountRaw = String(formData.get("amount") ?? "");
   const note = String(formData.get("note") ?? "");
   const tag = String(formData.get("tag") ?? "Personal");
@@ -79,6 +80,9 @@ export async function updateEntry(
   if (!amount || amount <= 0) {
     return { error: "Enter an amount greater than 0." };
   }
+  if (type === "expense" && !sourceCat) {
+    return { error: "Choose which income wallet is paying." };
+  }
 
   const upload = await uploadReceiptIfPresent(supabase, user.id, formData);
   if (upload.error) {
@@ -89,6 +93,7 @@ export async function updateEntry(
   const update: Record<string, unknown> = {
     type,
     cat,
+    source_cat: type === "expense" ? sourceCat : null,
     amount: Math.round(amount),
     note,
     tag,

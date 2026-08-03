@@ -25,6 +25,7 @@ function validEntryForm() {
   const form = new FormData();
   form.set("type", "expense");
   form.set("cat", "food");
+  form.set("source_cat", "kasharts");
   form.set("amount", "21000");
   form.set("note", "Lunch");
   form.set("tag", "Personal");
@@ -86,6 +87,24 @@ describe("POST /api/entries", () => {
     expect(mocks.from).not.toHaveBeenCalled();
   });
 
+  it("requires a funding wallet for expenses", async () => {
+    const form = validEntryForm();
+    form.delete("source_cat");
+
+    const response = await POST(
+      new Request("http://localhost/api/entries", {
+        method: "POST",
+        body: form,
+      })
+    );
+
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toEqual({
+      error: "Choose which income wallet is paying.",
+    });
+    expect(mocks.from).not.toHaveBeenCalled();
+  });
+
   it("saves a valid entry and confirms its id", async () => {
     const response = await POST(
       new Request("http://localhost/api/entries", {
@@ -100,6 +119,7 @@ describe("POST /api/entries", () => {
       user_id: "user-1",
       type: "expense",
       cat: "food",
+      source_cat: "kasharts",
       amount: 21000,
       note: "Lunch",
       tag: "Personal",

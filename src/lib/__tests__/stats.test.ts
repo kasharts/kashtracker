@@ -13,7 +13,17 @@ const entry = (
   date: string,
   cat: string,
   tag: Entry["tag"] = "Personal"
-): Entry => ({ id, type, amount, date, cat, tag, note: "", receiptPath: null });
+): Entry => ({
+  id,
+  type,
+  amount,
+  date,
+  cat,
+  sourceCat: type === "expense" ? "kasharts" : null,
+  tag,
+  note: "",
+  receiptPath: null,
+});
 
 describe("computeStats", () => {
   it("groups the current month and compares it with the prior month", () => {

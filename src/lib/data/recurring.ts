@@ -14,6 +14,7 @@ function mapRow(row: {
   id: string;
   type: string;
   cat: string;
+  source_cat: string | null;
   amount: number;
   note: string;
   tag: string;
@@ -25,6 +26,7 @@ function mapRow(row: {
     id: row.id,
     type: row.type as RecurringRule["type"],
     cat: row.cat,
+    sourceCat: row.source_cat,
     amount: row.amount,
     note: row.note,
     tag: row.tag as RecurringRule["tag"],
@@ -38,7 +40,7 @@ export async function getRecurringRules(): Promise<RecurringRule[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("recurring_rules")
-    .select("id, type, cat, amount, note, tag, frequency, next_run_date, active")
+    .select("id, type, cat, source_cat, amount, note, tag, frequency, next_run_date, active")
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -57,7 +59,7 @@ export async function materializeDueRecurring(): Promise<boolean> {
 
   const { data: due, error } = await supabase
     .from("recurring_rules")
-    .select("id, user_id, type, cat, amount, note, tag, frequency, next_run_date")
+    .select("id, user_id, type, cat, source_cat, amount, note, tag, frequency, next_run_date")
     .eq("active", true)
     .lte("next_run_date", today);
 
@@ -76,6 +78,7 @@ export async function materializeDueRecurring(): Promise<boolean> {
           recurring_rule_id: rule.id,
           type: rule.type,
           cat: rule.cat,
+          source_cat: rule.source_cat,
           amount: rule.amount,
           note: rule.note,
           tag: rule.tag,

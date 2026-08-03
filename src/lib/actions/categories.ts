@@ -127,6 +127,21 @@ export async function deleteCategory(
     };
   }
 
+  if (category.type === "income") {
+    const { count: fundedExpenseCount } = await supabase
+      .from("entries")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .eq("type", "expense")
+      .eq("source_cat", category.key);
+
+    if (fundedExpenseCount && fundedExpenseCount > 0) {
+      return {
+        error: `${fundedExpenseCount} ${fundedExpenseCount === 1 ? "expense is" : "expenses are"} paid from this wallet. Move them first.`,
+      };
+    }
+  }
+
   const { error } = await supabase
     .from("categories")
     .delete()

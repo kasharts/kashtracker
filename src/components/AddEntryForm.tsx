@@ -52,6 +52,17 @@ export function AddEntryForm({
         .sort((a, b) => a.sortOrder - b.sortOrder),
     [categories, type]
   );
+  const incomeCategories = useMemo(
+    () =>
+      categories
+        .filter((category) => category.type === "income")
+        .sort((a, b) => a.sortOrder - b.sortOrder),
+    [categories]
+  );
+  const defaultSourceCat =
+    incomeCategories.find((category) => category.key === "kasharts")?.key ??
+    incomeCategories[0]?.key ??
+    "";
 
   // Keep the selected category valid whenever the type changes (toggle or
   // MoMo parse) — prefer a "momo" category for expenses if one exists.
@@ -210,6 +221,29 @@ export function AddEntryForm({
               className="w-full rounded-2xl border border-border bg-white/5 px-4 py-3 text-base font-semibold text-foreground outline-none focus:ring-2 focus:ring-gold"
             />
           </div>
+
+          {type === "expense" && (
+            <div>
+              <label className="mb-1 block text-xs font-medium text-muted">
+                Pay from income wallet
+              </label>
+              <select
+                name="source_cat"
+                required
+                defaultValue={defaultSourceCat}
+                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-gold"
+              >
+                {incomeCategories.map((category) => (
+                  <option key={category.id} value={category.key}>
+                    {category.label}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-1 text-[11px] text-muted">
+                This expense will reduce the selected wallet balance.
+              </p>
+            </div>
+          )}
 
           <div>
             <div className="mb-1 flex items-center justify-between">

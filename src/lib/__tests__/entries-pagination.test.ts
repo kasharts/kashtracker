@@ -30,6 +30,7 @@ const row = (id: number) => ({
   id: String(id),
   type: "income",
   cat: "dbb",
+  source_cat: null,
   amount: 1000,
   note: "",
   tag: "Personal",

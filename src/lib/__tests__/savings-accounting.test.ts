@@ -13,6 +13,7 @@ const entries: Entry[] = [
     id: "income-1",
     type: "income",
     cat: "salary",
+    sourceCat: null,
     amount: 1_000_000,
     note: "",
     tag: "Personal",
@@ -23,6 +24,7 @@ const entries: Entry[] = [
     id: "expense-1",
     type: "expense",
     cat: "food",
+    sourceCat: "salary",
     amount: 100_000,
     note: "",
     tag: "Personal",
@@ -81,9 +83,9 @@ const momoTransactions: MomoAdvanceTransaction[] = [
 ];
 
 describe("savings accounting", () => {
-  it("deducts deposits from the originating income wallet", () => {
+  it("deducts funded expenses and deposits from the income wallet", () => {
     expect(availableByIncomeCat(entries, contributions)).toEqual({
-      salary: 750_000,
+      salary: 650_000,
     });
   });
 
@@ -108,7 +110,7 @@ describe("savings accounting", () => {
     expect(
       availableByIncomeCat(entries, contributions, momoTransactions)
     ).toEqual({
-      salary: 650_000,
+      salary: 550_000,
     });
   });
 

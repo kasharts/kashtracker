@@ -9,6 +9,7 @@ export interface Entry {
   id: string;
   type: EntryType;
   cat: string;
+  sourceCat: string | null; // income wallet funding an expense
   amount: number; // UGX, integer
   note: string;
   tag: EntryTag;
@@ -38,6 +39,7 @@ export interface RecurringRule {
   id: string;
   type: EntryType;
   cat: string;
+  sourceCat: string | null;
   amount: number;
   note: string;
   tag: EntryTag;

@@ -46,6 +46,18 @@ export function EditEntryForm({
         .sort((a, b) => a.sortOrder - b.sortOrder),
     [categories, type]
   );
+  const incomeCategories = useMemo(
+    () =>
+      categories
+        .filter((category) => category.type === "income")
+        .sort((a, b) => a.sortOrder - b.sortOrder),
+    [categories]
+  );
+  const defaultSourceCat =
+    entry.sourceCat ??
+    incomeCategories.find((category) => category.key === "kasharts")?.key ??
+    incomeCategories[0]?.key ??
+    "";
 
   return (
     <div className="fixed inset-0 z-30 flex flex-col justify-end bg-black/70">
@@ -97,6 +109,26 @@ export function EditEntryForm({
               className="w-full rounded-xl border border-border bg-background px-4 py-3 text-base font-semibold text-foreground outline-none focus:ring-2 focus:ring-gold"
             />
           </div>
+
+          {type === "expense" && (
+            <div>
+              <label className="mb-1 block text-xs font-medium text-muted">
+                Pay from income wallet
+              </label>
+              <select
+                name="source_cat"
+                required
+                defaultValue={defaultSourceCat}
+                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none focus:ring-2 focus:ring-gold"
+              >
+                {incomeCategories.map((category) => (
+                  <option key={category.id} value={category.key}>
+                    {category.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <div>
             <div className="mb-1 flex items-center justify-between">
