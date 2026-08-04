@@ -13,10 +13,13 @@ import {
 } from "@/lib/data/savings";
 import {
   getMomoAdvanceTransactions,
-  momoAdvanceSummary,
 } from "@/lib/data/momo-advance";
 import { getWalletTransfers } from "@/lib/data/transfers";
-import { getLoanTransactions, loanSummary } from "@/lib/data/loans";
+import { getLoanTransactions } from "@/lib/data/loans";
+import { getLoans } from "@/lib/data/loans";
+import { getRecurringRules } from "@/lib/data/recurring";
+import { buildCashFlowForecast, calculatePortfolioCash, todayInKampala } from "@/lib/forecast";
+import { ForecastPreview } from "@/components/ForecastPreview";
 
 export default async function HomePage() {
   const supabase = await createClient();
@@ -24,7 +27,7 @@ export default async function HomePage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const [entries, categories, contributions, momoTransactions, transfers, loanTransactions] =
+  const [entries, categories, contributions, momoTransactions, transfers, loanTransactions, loans, recurringRules] =
     await Promise.all([
     getAllEntries(),
     getCategories(),
@@ -32,6 +35,8 @@ export default async function HomePage() {
     getMomoAdvanceTransactions(),
     getWalletTransfers(),
     getLoanTransactions(),
+    getLoans(),
+    getRecurringRules(),
   ]);
   const catMap = categoriesByTypeKey(categories);
   const incomeCategories = categories
@@ -44,16 +49,20 @@ export default async function HomePage() {
   // Money moved into savings is set aside — treat it like an outflow so
   // Net Balance always reflects what's actually free to spend. Withdrawals
   // (negative contributions) release money back and add to the balance.
-  const netSavingsHeld = contributions.reduce((sum, c) => sum + c.amount, 0);
-  const momoSummary = momoAdvanceSummary(momoTransactions);
-  const generalLoanSummary = loanSummary(loanTransactions);
-
-  const balance =
-    income.reduce((sum, e) => sum + e.amount, 0) -
-    expenses.reduce((sum, e) => sum + e.amount, 0) -
-    netSavingsHeld +
-    momoSummary.cashImpact +
-    generalLoanSummary.cashImpact;
+  const balance = calculatePortfolioCash(
+    entries,
+    contributions,
+    momoTransactions,
+    loanTransactions
+  );
+  const forecast = buildCashFlowForecast({
+    currentCash: balance,
+    entries,
+    recurringRules,
+    loans,
+    loanTransactions,
+    today: todayInKampala(),
+  });
 
   const incomeThisMonth = income
     .filter((e) => isThisMonth(e.date))
@@ -131,6 +140,8 @@ export default async function HomePage() {
           incomeThisMonth={incomeThisMonth}
           expenseThisMonth={totalOutflowThisMonth + loanRepaymentsThisMonth}
         />
+
+        <ForecastPreview forecast={forecast} />
 
         <section>
           <div className="mb-3 flex items-center justify-between">
