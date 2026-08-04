@@ -5,6 +5,7 @@ import {
   PiggyBank,
   Target,
   BadgeDollarSign,
+  ArrowRightLeft,
   ChevronRight,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -108,6 +109,21 @@ export default async function ProfilePage() {
             <p className="text-xs text-muted">
               Track progress toward things you&apos;re saving up for
             </p>
+          </div>
+          <ChevronRight size={16} className="text-muted" />
+        </Link>
+
+        <Link
+          href="/transfers"
+          prefetch={false}
+          className="kash-card flex items-center gap-3 rounded-[1.5rem] p-4 transition active:scale-[0.99]"
+        >
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink">
+            <ArrowRightLeft size={18} />
+          </div>
+          <div className="flex-1">
+            <p className="text-sm font-semibold text-foreground">Wallet transfers</p>
+            <p className="text-xs text-muted">Move money between income wallets</p>
           </div>
           <ChevronRight size={16} className="text-muted" />
         </Link>

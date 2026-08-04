@@ -95,6 +95,7 @@ export async function POST(req: NextRequest) {
     { data: contributions },
     { data: recurring },
     { data: momoAdvance },
+    { data: transfers },
   ] = await Promise.all([
     getAllEntries(),
     supabase.from("categories").select("type, key, label"),
@@ -110,6 +111,10 @@ export async function POST(req: NextRequest) {
     supabase
       .from("momo_advance_transactions")
       .select("kind, amount, date, linked_cat")
+      .order("date", { ascending: false }),
+    supabase
+      .from("wallet_transfers")
+      .select("from_cat, to_cat, amount, date")
       .order("date", { ascending: false }),
   ]);
 
@@ -128,6 +133,7 @@ export async function POST(req: NextRequest) {
     entries,
     contributions: contributions ?? [],
     momoTransactions: momoAdvance ?? [],
+    transfers: transfers ?? [],
     categories: categories ?? [],
   });
 

@@ -15,6 +15,7 @@ import {
   getMomoAdvanceTransactions,
   momoAdvanceSummary,
 } from "@/lib/data/momo-advance";
+import { getWalletTransfers } from "@/lib/data/transfers";
 
 export default async function HomePage() {
   const supabase = await createClient();
@@ -22,12 +23,13 @@ export default async function HomePage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const [entries, categories, contributions, momoTransactions] =
+  const [entries, categories, contributions, momoTransactions, transfers] =
     await Promise.all([
     getAllEntries(),
     getCategories(),
     getSavingsContributions(),
     getMomoAdvanceTransactions(),
+    getWalletTransfers(),
   ]);
   const catMap = categoriesByTypeKey(categories);
   const incomeCategories = categories
@@ -138,7 +140,8 @@ export default async function HomePage() {
             walletByKey={availableByIncomeCat(
               entries,
               contributions,
-              momoTransactions
+              momoTransactions,
+              transfers
             )}
           />
         </section>

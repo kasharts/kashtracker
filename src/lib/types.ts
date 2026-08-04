@@ -33,6 +33,15 @@ export interface Budget {
   amount: number; // monthly budget, UGX
 }
 
+export interface WalletTransfer {
+  id: string;
+  fromCat: string;
+  toCat: string;
+  amount: number;
+  date: string;
+  note: string;
+}
+
 export type RecurringFrequency = "weekly" | "monthly";
 
 export interface RecurringRule {

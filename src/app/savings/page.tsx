@@ -9,17 +9,19 @@ import {
 import { getAllEntries } from "@/lib/data/entries";
 import { getCategories } from "@/lib/data/categories";
 import { getMomoAdvanceTransactions } from "@/lib/data/momo-advance";
+import { getWalletTransfers } from "@/lib/data/transfers";
 import { SavingsManager } from "@/components/SavingsManager";
 import { BottomNav } from "@/components/BottomNav";
 
 export default async function SavingsPage() {
-  const [goals, contributions, entries, categories, momoTransactions] =
+  const [goals, contributions, entries, categories, momoTransactions, transfers] =
     await Promise.all([
     getSavingsGoals(),
     getSavingsContributions(),
     getAllEntries(),
     getCategories(),
     getMomoAdvanceTransactions(),
+    getWalletTransfers(),
   ]);
 
   return (
@@ -49,7 +51,8 @@ export default async function SavingsPage() {
           availableByIncomeCat={availableByIncomeCat(
             entries,
             contributions,
-            momoTransactions
+            momoTransactions,
+            transfers
           )}
         />
       </main>

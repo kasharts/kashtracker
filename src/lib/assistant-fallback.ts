@@ -5,6 +5,7 @@ export interface AssistantEntry {
   cat: string;
   amount: number;
   date: string;
+  sourceCat?: string | null;
 }
 
 export interface AssistantContribution {
@@ -20,6 +21,13 @@ export interface AssistantMomoTransaction {
   linked_cat: string | null;
 }
 
+export interface AssistantTransfer {
+  from_cat: string;
+  to_cat: string;
+  amount: number;
+  date: string;
+}
+
 export interface AssistantCategory {
   type: string;
   key: string;
@@ -30,6 +38,7 @@ export interface AssistantFallbackData {
   entries: AssistantEntry[];
   contributions: AssistantContribution[];
   momoTransactions: AssistantMomoTransaction[];
+  transfers: AssistantTransfer[];
   categories: AssistantCategory[];
 }
 
@@ -137,12 +146,25 @@ export function answerFinancialQuestionLocally(
           transaction.linked_cat === matchingIncomeCategory.key
       )
     );
-    const available = earned - saved - repaid;
+    const transferredOut = sumAmounts(
+      data.transfers.filter((transfer) => transfer.from_cat === matchingIncomeCategory.key)
+    );
+    const transferredIn = sumAmounts(
+      data.transfers.filter((transfer) => transfer.to_cat === matchingIncomeCategory.key)
+    );
+    const spent = sumAmounts(
+      data.entries.filter(
+        (entry) =>
+          entry.type === "expense" &&
+          entry.sourceCat === matchingIncomeCategory.key
+      )
+    );
+    const available = earned + transferredIn - transferredOut - spent - saved - repaid;
     return `${matchingIncomeCategory.label} has earned ${formatUGX(
       earned
     )} so far. Its available wallet balance is ${formatUGX(
       available
-    )} after savings and loan repayments.`;
+    )} after spending, transfers, savings, and loan repayments.`;
   }
 
   if (

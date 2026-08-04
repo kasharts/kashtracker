@@ -140,6 +140,26 @@ export async function deleteCategory(
         error: `${fundedExpenseCount} ${fundedExpenseCount === 1 ? "expense is" : "expenses are"} paid from this wallet. Move them first.`,
       };
     }
+
+    const [{ count: sentTransferCount }, { count: receivedTransferCount }] =
+      await Promise.all([
+        supabase
+          .from("wallet_transfers")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", user.id)
+          .eq("from_cat", category.key),
+        supabase
+          .from("wallet_transfers")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", user.id)
+          .eq("to_cat", category.key),
+      ]);
+    const transferCount = (sentTransferCount ?? 0) + (receivedTransferCount ?? 0);
+    if (transferCount > 0) {
+      return {
+        error: `${transferCount} ${transferCount === 1 ? "transfer uses" : "transfers use"} this wallet. Keep it for accurate history.`,
+      };
+    }
   }
 
   const { error } = await supabase

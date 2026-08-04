@@ -8,7 +8,7 @@ const data: AssistantFallbackData = {
   entries: [
     { type: "income", cat: "kasharts", amount: 1_000_000, date: "2026-07-01" },
     { type: "income", cat: "dbb", amount: 2_000_000, date: "2026-07-02" },
-    { type: "expense", cat: "food", amount: 200_000, date: "2026-07-03" },
+    { type: "expense", cat: "food", sourceCat: "kasharts", amount: 200_000, date: "2026-07-03" },
     { type: "expense", cat: "transport", amount: 100_000, date: "2026-07-04" },
   ],
   contributions: [
@@ -23,6 +23,9 @@ const data: AssistantFallbackData = {
       date: "2026-07-06",
       linked_cat: "kasharts",
     },
+  ],
+  transfers: [
+    { from_cat: "kasharts", to_cat: "dbb", amount: 100_000, date: "2026-07-07" },
   ],
   categories: [
     { type: "income", key: "kasharts", label: "Kash Arts" },
@@ -53,7 +56,7 @@ describe("local assistant answers", () => {
     );
 
     expect(answer).toContain("earned UGX 1,000,000");
-    expect(answer).toContain("wallet balance is UGX 450,000");
+    expect(answer).toContain("wallet balance is UGX 150,000");
   });
 
   it("treats savings as an expense category when comparing outflows", () => {
