@@ -98,6 +98,7 @@ export async function POST(req: NextRequest) {
     { data: transfers },
     { data: loans },
     { data: loanTransactions },
+    { data: bills },
   ] = await Promise.all([
     getAllEntries(),
     supabase.from("categories").select("type, key, label"),
@@ -125,6 +126,10 @@ export async function POST(req: NextRequest) {
       .from("loan_transactions")
       .select("loan_id, kind, amount, date, linked_cat")
       .order("date", { ascending: false }),
+    supabase
+      .from("bills")
+      .select("name, amount, due_date, active")
+      .eq("active", true),
   ]);
 
   const catLabel = (key: string) =>
@@ -145,6 +150,7 @@ export async function POST(req: NextRequest) {
     transfers: transfers ?? [],
     loans: loans ?? [],
     loanTransactions: loanTransactions ?? [],
+    bills: bills ?? [],
     categories: categories ?? [],
   });
 

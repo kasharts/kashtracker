@@ -43,6 +43,13 @@ export interface AssistantLoanTransaction {
   linked_cat: string | null;
 }
 
+export interface AssistantBill {
+  name: string;
+  amount: number;
+  due_date: string;
+  active: boolean;
+}
+
 export interface AssistantCategory {
   type: string;
   key: string;
@@ -56,6 +63,7 @@ export interface AssistantFallbackData {
   transfers: AssistantTransfer[];
   loans: AssistantLoan[];
   loanTransactions: AssistantLoanTransaction[];
+  bills: AssistantBill[];
   categories: AssistantCategory[];
 }
 
@@ -68,6 +76,14 @@ function monthKey(date: Date): string {
   const year = parts.find((part) => part.type === "year")?.value;
   const month = parts.find((part) => part.type === "month")?.value;
   return `${year}-${month}`;
+}
+
+function dateKey(date: Date): string {
+  const parts = new Intl.DateTimeFormat("en", {
+    timeZone: "Africa/Kampala", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(date);
+  const part = (type: string) => parts.find((item) => item.type === type)?.value;
+  return `${part("year")}-${part("month")}-${part("day")}`;
 }
 
 function normalizedQuestion(question: string): string {
@@ -93,6 +109,7 @@ export function answerFinancialQuestionLocally(
 ): string {
   const normalized = normalizedQuestion(question);
   const currentMonth = monthKey(today);
+  const currentDate = dateKey(today);
   const thisMonthEntries = data.entries.filter(
     (entry) => entry.date.slice(0, 7) === currentMonth
   );
@@ -135,6 +152,15 @@ export function answerFinancialQuestionLocally(
       { label: "MoMo Advance repayments", amount: repaymentsThisMonth },
       { label: "general loan repayments", amount: loanRepaymentsThisMonth },
     ])}`;
+  }
+
+  if (normalized.includes("bill") || (normalized.includes("due") && !normalized.includes("loan"))) {
+    const activeBills = data.bills.filter((bill) => bill.active).sort((a, b) => a.due_date.localeCompare(b.due_date));
+    if (activeBills.length === 0) return "You have no active bills scheduled.";
+    const overdue = activeBills.filter((bill) => bill.due_date < currentDate);
+    const total = sumAmounts(activeBills);
+    const next = activeBills[0];
+    return `You have ${activeBills.length} active ${activeBills.length === 1 ? "bill" : "bills"} totalling ${formatUGX(total)} per current occurrence. ${overdue.length ? `${overdue.length} ${overdue.length === 1 ? "is" : "are"} overdue. ` : ""}Next is ${next.name} for ${formatUGX(next.amount)} due ${next.due_date}.`;
   }
 
   const matchingIncomeCategory = data.categories.find(

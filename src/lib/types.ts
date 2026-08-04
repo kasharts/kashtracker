@@ -85,6 +85,33 @@ export interface LoanSummary {
   cashImpact: number;
 }
 
+export type BillFrequency = "once" | "weekly" | "monthly" | "yearly";
+
+export interface Bill {
+  id: string;
+  name: string;
+  amount: number;
+  cat: string;
+  sourceCat: string;
+  frequency: BillFrequency;
+  dueDate: string;
+  anchorDay: number;
+  reminderDays: number;
+  note: string;
+  tag: EntryTag;
+  active: boolean;
+}
+
+export interface BillPayment {
+  id: string;
+  billId: string;
+  dueDate: string;
+  actionDate: string;
+  status: "paid" | "skipped";
+  amount: number;
+  entryId: string | null;
+}
+
 export type RecurringFrequency = "weekly" | "monthly";
 
 export interface RecurringRule {

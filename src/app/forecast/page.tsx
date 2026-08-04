@@ -7,18 +7,20 @@ import { getRecurringRules } from "@/lib/data/recurring";
 import { getSavingsContributions } from "@/lib/data/savings";
 import { getMomoAdvanceTransactions } from "@/lib/data/momo-advance";
 import { getLoans, getLoanTransactions } from "@/lib/data/loans";
+import { getBills } from "@/lib/data/bills";
 import { buildCashFlowForecast, calculatePortfolioCash, todayInKampala, type ForecastScenario } from "@/lib/forecast";
 
 export default async function ForecastPage({ searchParams }: { searchParams: Promise<{ days?: string; scenario?: string }> }) {
   const params = await searchParams;
   const horizonDays = params.days === "60" ? 60 : params.days === "90" ? 90 : 30;
   const scenario: ForecastScenario = params.scenario === "conservative" || params.scenario === "optimistic" ? params.scenario : "expected";
-  const [entries, recurring, savings, momo, loans, loanTransactions] = await Promise.all([
+  const [entries, recurring, savings, momo, loans, loanTransactions, bills] = await Promise.all([
     getAllEntries(), getRecurringRules(), getSavingsContributions(),
     getMomoAdvanceTransactions(), getLoans(), getLoanTransactions(),
+    getBills(),
   ]);
   const currentCash = calculatePortfolioCash(entries, savings, momo, loanTransactions);
-  const forecast = buildCashFlowForecast({ currentCash, entries, recurringRules: recurring, loans, loanTransactions, today: todayInKampala(), horizonDays, scenario });
+  const forecast = buildCashFlowForecast({ currentCash, entries, recurringRules: recurring, loans, loanTransactions, bills, today: todayInKampala(), horizonDays, scenario });
   return (
     <>
       <main className="flex-1 space-y-6 px-5 pb-28 pt-5">

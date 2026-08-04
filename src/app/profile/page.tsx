@@ -8,6 +8,7 @@ import {
   ArrowRightLeft,
   HandCoins,
   ChartNoAxesCombined,
+  CalendarDays,
   ChevronRight,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
@@ -127,6 +128,16 @@ export default async function ProfilePage() {
             <p className="text-sm font-semibold text-foreground">Wallet transfers</p>
             <p className="text-xs text-muted">Move money between income wallets</p>
           </div>
+          <ChevronRight size={16} className="text-muted" />
+        </Link>
+
+        <Link
+          href="/bills"
+          prefetch={false}
+          className="kash-card flex items-center gap-3 rounded-[1.5rem] p-4 transition active:scale-[0.99]"
+        >
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink"><CalendarDays size={18} /></div>
+          <div className="flex-1"><p className="text-sm font-semibold text-foreground">Bills calendar</p><p className="text-xs text-muted">Track due, paid, skipped, and overdue bills</p></div>
           <ChevronRight size={16} className="text-muted" />
         </Link>
 

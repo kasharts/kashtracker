@@ -1,10 +1,11 @@
 import { nextOccurrence } from "@/lib/recurring";
 import { loanSummariesById, loanSummary } from "@/lib/data/loans";
 import { momoAdvanceSummary } from "@/lib/data/momo-advance";
-import type { Entry, Loan, LoanTransaction, MomoAdvanceTransaction, RecurringRule, SavingsContribution } from "@/lib/types";
+import { nextBillDate } from "@/lib/data/bills";
+import type { Bill, Entry, Loan, LoanTransaction, MomoAdvanceTransaction, RecurringRule, SavingsContribution } from "@/lib/types";
 
 export type ForecastScenario = "conservative" | "expected" | "optimistic";
-export type ForecastEventKind = "recurring-income" | "recurring-expense" | "loan-due" | "estimated-income" | "estimated-expense";
+export type ForecastEventKind = "recurring-income" | "recurring-expense" | "bill-due" | "loan-due" | "estimated-income" | "estimated-expense";
 
 export interface ForecastEvent {
   date: string;
@@ -96,6 +97,7 @@ export function buildCashFlowForecast({
   recurringRules,
   loans,
   loanTransactions,
+  bills = [],
   today,
   horizonDays = 30,
   scenario = "expected",
@@ -105,6 +107,7 @@ export function buildCashFlowForecast({
   recurringRules: RecurringRule[];
   loans: Loan[];
   loanTransactions: LoanTransaction[];
+  bills?: Bill[];
   today: string;
   horizonDays?: number;
   scenario?: ForecastScenario;
@@ -133,6 +136,19 @@ export function buildCashFlowForecast({
         amount: rule.amount,
       });
       date = nextOccurrence(date, rule.frequency);
+    }
+  }
+
+  for (const bill of bills.filter((item) => item.active)) {
+    let due: string | null = bill.dueDate;
+    while (due && due <= endDate) {
+      events.push({
+        date: due < today ? today : due,
+        kind: "bill-due",
+        label: `${bill.name} due`,
+        amount: bill.amount,
+      });
+      due = nextBillDate(due, bill.frequency, bill.anchorDay);
     }
   }
 

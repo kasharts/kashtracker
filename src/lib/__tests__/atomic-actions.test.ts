@@ -18,6 +18,7 @@ vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 import { addContribution } from "@/lib/actions/savings";
 import { makeMomoRepayment } from "@/lib/actions/momo-advance";
 import { addLoanTransaction, createLoan } from "@/lib/actions/loans";
+import { payBill, skipBill } from "@/lib/actions/bills";
 
 describe("atomic financial actions", () => {
   beforeEach(() => {
@@ -108,6 +109,26 @@ describe("atomic financial actions", () => {
       p_date: "2026-08-05",
       p_linked_cat: "kasharts",
       p_note: "First payment",
+    });
+  });
+
+  it("pays a bill through the atomic expense-and-payment function", async () => {
+    const form = new FormData();
+    form.set("action_date", "2026-08-04");
+    await payBill("bill-1", {}, form);
+    expect(mocks.rpc).toHaveBeenCalledWith("pay_bill_atomic", {
+      p_bill_id: "bill-1",
+      p_action_date: "2026-08-04",
+    });
+  });
+
+  it("skips one bill occurrence atomically", async () => {
+    const form = new FormData();
+    form.set("action_date", "2026-08-04");
+    await skipBill("bill-1", {}, form);
+    expect(mocks.rpc).toHaveBeenCalledWith("skip_bill_atomic", {
+      p_bill_id: "bill-1",
+      p_action_date: "2026-08-04",
     });
   });
 });

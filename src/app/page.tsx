@@ -20,6 +20,8 @@ import { getLoans } from "@/lib/data/loans";
 import { getRecurringRules } from "@/lib/data/recurring";
 import { buildCashFlowForecast, calculatePortfolioCash, todayInKampala } from "@/lib/forecast";
 import { ForecastPreview } from "@/components/ForecastPreview";
+import { getBills } from "@/lib/data/bills";
+import { BillsPreview } from "@/components/BillsPreview";
 
 export default async function HomePage() {
   const supabase = await createClient();
@@ -27,7 +29,7 @@ export default async function HomePage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const [entries, categories, contributions, momoTransactions, transfers, loanTransactions, loans, recurringRules] =
+  const [entries, categories, contributions, momoTransactions, transfers, loanTransactions, loans, recurringRules, bills] =
     await Promise.all([
     getAllEntries(),
     getCategories(),
@@ -37,6 +39,7 @@ export default async function HomePage() {
     getLoanTransactions(),
     getLoans(),
     getRecurringRules(),
+    getBills(),
   ]);
   const catMap = categoriesByTypeKey(categories);
   const incomeCategories = categories
@@ -61,6 +64,7 @@ export default async function HomePage() {
     recurringRules,
     loans,
     loanTransactions,
+    bills,
     today: todayInKampala(),
   });
 
@@ -142,6 +146,8 @@ export default async function HomePage() {
         />
 
         <ForecastPreview forecast={forecast} />
+
+        <BillsPreview bills={bills} today={todayInKampala()} />
 
         <section>
           <div className="mb-3 flex items-center justify-between">

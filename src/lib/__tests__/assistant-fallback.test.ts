@@ -35,6 +35,10 @@ const data: AssistantFallbackData = {
     { loan_id: "loan-1", kind: "fee", amount: 40_000, date: "2026-07-08", linked_cat: null },
     { loan_id: "loan-1", kind: "repayment", amount: 100_000, date: "2026-07-10", linked_cat: "kasharts" },
   ],
+  bills: [
+    { name: "Internet", amount: 120_000, due_date: "2026-07-12", active: true },
+    { name: "Rent", amount: 600_000, due_date: "2026-07-20", active: true },
+  ],
   categories: [
     { type: "income", key: "kasharts", label: "Kash Arts" },
     { type: "income", key: "dbb", label: "DBB Salary" },
@@ -87,5 +91,12 @@ describe("local assistant answers", () => {
     const answer = answerFinancialQuestionLocally("How much do I owe Fido?", data, today);
     expect(answer).toContain("Fido loan");
     expect(answer).toContain("UGX 340,000 outstanding");
+  });
+
+  it("reports upcoming and overdue bills locally", () => {
+    const answer = answerFinancialQuestionLocally("What bills are due?", data, today);
+    expect(answer).toContain("2 active bills");
+    expect(answer).toContain("1 is overdue");
+    expect(answer).toContain("Internet");
   });
 });

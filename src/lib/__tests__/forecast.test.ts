@@ -80,4 +80,15 @@ describe("cash-flow forecasting", () => {
   it("uses Kampala's calendar date", () => {
     expect(todayInKampala(new Date("2026-08-03T22:30:00.000Z"))).toBe("2026-08-04");
   });
+
+  it("includes fixed bills due within the horizon", () => {
+    const forecast = buildCashFlowForecast({
+      currentCash: 500_000, entries: [], recurringRules: [], loans: [], loanTransactions: [],
+      bills: [{ id: "rent", name: "Rent", amount: 300_000, cat: "rent", sourceCat: "salary", frequency: "monthly", dueDate: "2026-08-10", anchorDay: 10, reminderDays: 3, note: "", tag: "Personal", active: true }],
+      today: "2026-08-01", horizonDays: 30,
+    });
+    expect(forecast.scheduledExpenses).toBe(300_000);
+    expect(forecast.endingCash).toBe(200_000);
+    expect(forecast.events[0]).toMatchObject({ kind: "bill-due", date: "2026-08-10", amount: 300_000 });
+  });
 });

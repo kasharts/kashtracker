@@ -172,6 +172,20 @@ export async function deleteCategory(
         error: `${loanTransactionCount} ${loanTransactionCount === 1 ? "loan transaction uses" : "loan transactions use"} this wallet. Keep it for accurate history.`,
       };
     }
+
+    const { count: billWalletCount } = await supabase.from("bills")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id).eq("source_cat", category.key);
+    if (billWalletCount && billWalletCount > 0) {
+      return { error: `${billWalletCount} ${billWalletCount === 1 ? "bill uses" : "bills use"} this wallet. Move them first.` };
+    }
+  } else {
+    const { count: billCategoryCount } = await supabase.from("bills")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id).eq("cat", category.key);
+    if (billCategoryCount && billCategoryCount > 0) {
+      return { error: `${billCategoryCount} ${billCategoryCount === 1 ? "bill uses" : "bills use"} this category. Move them first.` };
+    }
   }
 
   const { error } = await supabase
