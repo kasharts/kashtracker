@@ -13,14 +13,16 @@ import {
   getSavingsContributions,
 } from "@/lib/data/savings";
 import { getWalletTransfers } from "@/lib/data/transfers";
+import { getLoanTransactions } from "@/lib/data/loans";
 
 export default async function MomoAdvancePage() {
-  const [transactions, entries, savings, categories, transfers] = await Promise.all([
+  const [transactions, entries, savings, categories, transfers, loans] = await Promise.all([
     getMomoAdvanceTransactions(),
     getAllEntries(),
     getSavingsContributions(),
     getCategories(),
     getWalletTransfers(),
+    getLoanTransactions(),
   ]);
   const incomeCategories = categories
     .filter((category) => category.type === "income")
@@ -49,7 +51,7 @@ export default async function MomoAdvancePage() {
           transactions={transactions}
           summary={momoAdvanceSummary(transactions)}
           incomeCategories={incomeCategories}
-          walletByCat={availableByIncomeCat(entries, savings, transactions, transfers)}
+          walletByCat={availableByIncomeCat(entries, savings, transactions, transfers, loans)}
         />
       </main>
       <BottomNav />

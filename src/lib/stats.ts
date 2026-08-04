@@ -2,6 +2,7 @@ import type {
   Entry,
   MomoAdvanceTransaction,
   SavingsContribution,
+  LoanTransaction,
 } from "@/lib/types";
 
 function monthKey(iso: string): string {
@@ -36,6 +37,7 @@ export interface Stats {
   /** net savings deposits this month; withdrawals reduce this amount */
   savingsThisMonth: number;
   momoRepaymentsThisMonth: number;
+  loanRepaymentsThisMonth: number;
   mom: MonthComparison;
 }
 
@@ -43,7 +45,8 @@ export function computeStats(
   entries: Entry[],
   today = new Date(),
   contributions: SavingsContribution[] = [],
-  momoTransactions: MomoAdvanceTransaction[] = []
+  momoTransactions: MomoAdvanceTransaction[] = [],
+  loanTransactions: LoanTransaction[] = []
 ): Stats {
   const thisMonthKey = localMonthKey(today);
   const lastMonthKey = localMonthKey(today, -1);
@@ -94,16 +97,24 @@ export function computeStats(
         monthKey(transaction.date) === lastMonthKey
     )
     .reduce((total, transaction) => total + transaction.amount, 0);
+  const loanRepaymentsThisMonth = loanTransactions
+    .filter((transaction) => transaction.kind === "repayment" && monthKey(transaction.date) === thisMonthKey)
+    .reduce((total, transaction) => total + transaction.amount, 0);
+  const loanRepaymentsLastMonth = loanTransactions
+    .filter((transaction) => transaction.kind === "repayment" && monthKey(transaction.date) === lastMonthKey)
+    .reduce((total, transaction) => total + transaction.amount, 0);
   const expenseThisMonth = Math.max(
     sum(thisMonthEntries, "expense") +
       savingsThisMonth +
-      momoRepaymentsThisMonth,
+      momoRepaymentsThisMonth +
+      loanRepaymentsThisMonth,
     0
   );
   const expenseLastMonth = Math.max(
     sum(lastMonthEntries, "expense") +
       savingsLastMonth +
-      momoRepaymentsLastMonth,
+      momoRepaymentsLastMonth +
+      loanRepaymentsLastMonth,
     0
   );
 
@@ -113,6 +124,7 @@ export function computeStats(
     businessVsPersonal,
     savingsThisMonth: Math.max(savingsThisMonth, 0),
     momoRepaymentsThisMonth,
+    loanRepaymentsThisMonth,
     mom: {
       incomeThisMonth,
       incomeLastMonth,

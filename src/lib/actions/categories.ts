@@ -160,6 +160,18 @@ export async function deleteCategory(
         error: `${transferCount} ${transferCount === 1 ? "transfer uses" : "transfers use"} this wallet. Keep it for accurate history.`,
       };
     }
+
+
+    const { count: loanTransactionCount } = await supabase
+      .from("loan_transactions")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .eq("linked_cat", category.key);
+    if (loanTransactionCount && loanTransactionCount > 0) {
+      return {
+        error: `${loanTransactionCount} ${loanTransactionCount === 1 ? "loan transaction uses" : "loan transactions use"} this wallet. Keep it for accurate history.`,
+      };
+    }
   }
 
   const { error } = await supabase

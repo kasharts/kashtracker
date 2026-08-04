@@ -16,6 +16,7 @@ import {
   momoAdvanceSummary,
 } from "@/lib/data/momo-advance";
 import { getWalletTransfers } from "@/lib/data/transfers";
+import { getLoanTransactions, loanSummary } from "@/lib/data/loans";
 
 export default async function HomePage() {
   const supabase = await createClient();
@@ -23,13 +24,14 @@ export default async function HomePage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const [entries, categories, contributions, momoTransactions, transfers] =
+  const [entries, categories, contributions, momoTransactions, transfers, loanTransactions] =
     await Promise.all([
     getAllEntries(),
     getCategories(),
     getSavingsContributions(),
     getMomoAdvanceTransactions(),
     getWalletTransfers(),
+    getLoanTransactions(),
   ]);
   const catMap = categoriesByTypeKey(categories);
   const incomeCategories = categories
@@ -44,12 +46,14 @@ export default async function HomePage() {
   // (negative contributions) release money back and add to the balance.
   const netSavingsHeld = contributions.reduce((sum, c) => sum + c.amount, 0);
   const momoSummary = momoAdvanceSummary(momoTransactions);
+  const generalLoanSummary = loanSummary(loanTransactions);
 
   const balance =
     income.reduce((sum, e) => sum + e.amount, 0) -
     expenses.reduce((sum, e) => sum + e.amount, 0) -
     netSavingsHeld +
-    momoSummary.cashImpact;
+    momoSummary.cashImpact +
+    generalLoanSummary.cashImpact;
 
   const incomeThisMonth = income
     .filter((e) => isThisMonth(e.date))
@@ -68,6 +72,9 @@ export default async function HomePage() {
     )
     .reduce((sum, transaction) => sum + transaction.amount, 0);
   const totalOutflowThisMonth = outflowThisMonth + momoRepaymentsThisMonth;
+  const loanRepaymentsThisMonth = loanTransactions
+    .filter((transaction) => transaction.kind === "repayment" && isThisMonth(transaction.date))
+    .reduce((sum, transaction) => sum + transaction.amount, 0);
 
   const incomeAmountsByKey: Record<string, number> = {};
   for (const e of income) {
@@ -122,7 +129,7 @@ export default async function HomePage() {
         <BalanceCard
           balance={balance}
           incomeThisMonth={incomeThisMonth}
-          expenseThisMonth={totalOutflowThisMonth}
+          expenseThisMonth={totalOutflowThisMonth + loanRepaymentsThisMonth}
         />
 
         <section>
@@ -141,7 +148,8 @@ export default async function HomePage() {
               entries,
               contributions,
               momoTransactions,
-              transfers
+              transfers,
+              loanTransactions
             )}
           />
         </section>

@@ -17,6 +17,7 @@ vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 
 import { addContribution } from "@/lib/actions/savings";
 import { makeMomoRepayment } from "@/lib/actions/momo-advance";
+import { addLoanTransaction, createLoan } from "@/lib/actions/loans";
 
 describe("atomic financial actions", () => {
   beforeEach(() => {
@@ -59,6 +60,54 @@ describe("atomic financial actions", () => {
       p_date: "2026-08-03",
       p_linked_cat: "kasharts",
       p_note: "Partial repayment",
+    });
+  });
+
+  it("creates a loan and its initial cash movement atomically", async () => {
+    const form = new FormData();
+    form.set("lender_name", "Fido");
+    form.set("lender_type", "app");
+    form.set("amount", "500000");
+    form.set("fee", "50000");
+    form.set("date", "2026-08-04");
+    form.set("due_date", "2026-09-04");
+    form.set("linked_cat", "kasharts");
+    form.set("reference", "FD-123");
+    form.set("purpose", "Equipment");
+    form.set("note", "Received by MoMo");
+
+    await createLoan({}, form);
+
+    expect(mocks.rpc).toHaveBeenCalledWith("create_general_loan_atomic", {
+      p_lender_name: "Fido",
+      p_lender_type: "app",
+      p_amount: 500000,
+      p_fee: 50000,
+      p_date: "2026-08-04",
+      p_due_date: "2026-09-04",
+      p_linked_cat: "kasharts",
+      p_reference: "FD-123",
+      p_purpose: "Equipment",
+      p_note: "Received by MoMo",
+    });
+  });
+
+  it("routes a general-loan repayment through the balance-checked function", async () => {
+    const form = new FormData();
+    form.set("amount", "125000");
+    form.set("date", "2026-08-05");
+    form.set("linked_cat", "kasharts");
+    form.set("note", "First payment");
+
+    await addLoanTransaction("loan-1", "repayment", {}, form);
+
+    expect(mocks.rpc).toHaveBeenCalledWith("add_general_loan_transaction_atomic", {
+      p_loan_id: "loan-1",
+      p_kind: "repayment",
+      p_amount: 125000,
+      p_date: "2026-08-05",
+      p_linked_cat: "kasharts",
+      p_note: "First payment",
     });
   });
 });

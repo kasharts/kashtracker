@@ -7,14 +7,16 @@ import { getCategories } from "@/lib/data/categories";
 import { getMomoAdvanceTransactions } from "@/lib/data/momo-advance";
 import { availableByIncomeCat, getSavingsContributions } from "@/lib/data/savings";
 import { getWalletTransfers } from "@/lib/data/transfers";
+import { getLoanTransactions } from "@/lib/data/loans";
 
 export default async function TransfersPage() {
-  const [entries, categories, savings, momo, transfers] = await Promise.all([
+  const [entries, categories, savings, momo, transfers, loans] = await Promise.all([
     getAllEntries(),
     getCategories(),
     getSavingsContributions(),
     getMomoAdvanceTransactions(),
     getWalletTransfers(),
+    getLoanTransactions(),
   ]);
   const incomeCategories = categories
     .filter((category) => category.type === "income")
@@ -34,7 +36,7 @@ export default async function TransfersPage() {
         </header>
         <TransferManager
           categories={incomeCategories}
-          balances={availableByIncomeCat(entries, savings, momo, transfers)}
+          balances={availableByIncomeCat(entries, savings, momo, transfers, loans)}
           transfers={transfers}
         />
       </main>

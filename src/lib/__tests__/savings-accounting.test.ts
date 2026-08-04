@@ -7,6 +7,7 @@ import type {
   MomoAdvanceTransaction,
   SavingsContribution,
   WalletTransfer,
+  LoanTransaction,
 } from "../types";
 
 const entries: Entry[] = [
@@ -94,6 +95,11 @@ const transfers: WalletTransfer[] = [
   },
 ];
 
+const loanTransactions: LoanTransaction[] = [
+  { id: "loan-in", loanId: "loan-1", kind: "disbursement", amount: 200_000, date: "2026-07-08", linkedCat: "salary", note: "" },
+  { id: "loan-out", loanId: "loan-1", kind: "repayment", amount: 50_000, date: "2026-07-09", linkedCat: "side-work", note: "" },
+];
+
 describe("savings accounting", () => {
   it("deducts funded expenses and deposits from the income wallet", () => {
     expect(availableByIncomeCat(entries, contributions)).toEqual({
@@ -132,6 +138,15 @@ describe("savings accounting", () => {
     ).toEqual({
       salary: 475_000,
       "side-work": 75_000,
+    });
+  });
+
+  it("adds loan proceeds and deducts repayments from their selected wallets", () => {
+    expect(
+      availableByIncomeCat(entries, contributions, momoTransactions, transfers, loanTransactions)
+    ).toEqual({
+      salary: 675_000,
+      "side-work": 25_000,
     });
   });
 

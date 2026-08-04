@@ -5,9 +5,11 @@ import type {
   SavingsGoal,
   SavingsContribution,
   WalletTransfer,
+  LoanTransaction,
 } from "@/lib/types";
 import { momoRepaymentsByIncomeCat } from "@/lib/data/momo-advance";
 import { throwDataAccessError } from "@/lib/observability";
+import { loanWalletMovementByCat } from "@/lib/data/loans";
 
 function mapGoal(row: {
   id: string;
@@ -78,7 +80,8 @@ export function availableByIncomeCat(
   entries: Entry[],
   contributions: SavingsContribution[],
   momoTransactions: MomoAdvanceTransaction[] = [],
-  transfers: WalletTransfer[] = []
+  transfers: WalletTransfer[] = [],
+  loanTransactions: LoanTransaction[] = []
 ): Record<string, number> {
   const earned: Record<string, number> = {};
   for (const e of entries) {
@@ -99,6 +102,7 @@ export function availableByIncomeCat(
   const loanRepayments = momoRepaymentsByIncomeCat(momoTransactions);
   const transferredOut: Record<string, number> = {};
   const transferredIn: Record<string, number> = {};
+  const loanMovement = loanWalletMovementByCat(loanTransactions);
   for (const transfer of transfers) {
     transferredOut[transfer.fromCat] =
       (transferredOut[transfer.fromCat] ?? 0) + transfer.amount;
@@ -108,11 +112,15 @@ export function availableByIncomeCat(
   for (const key of Object.keys(transferredIn)) {
     if (!(key in earned)) earned[key] = 0;
   }
+  for (const key of Object.keys(loanMovement)) {
+    if (!(key in earned)) earned[key] = 0;
+  }
   for (const key of Object.keys(earned)) {
     available[key] =
       earned[key] - (saved[key] ?? 0) - (loanRepayments[key] ?? 0);
     available[key] +=
       (transferredIn[key] ?? 0) - (transferredOut[key] ?? 0);
+    available[key] += loanMovement[key] ?? 0;
   }
   return available;
 }

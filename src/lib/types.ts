@@ -42,6 +42,48 @@ export interface WalletTransfer {
   note: string;
 }
 
+export type LenderType =
+  | "person"
+  | "business"
+  | "organization"
+  | "app"
+  | "bank"
+  | "other";
+
+export type LoanTransactionKind =
+  | "disbursement"
+  | "interest"
+  | "fee"
+  | "repayment";
+
+export interface Loan {
+  id: string;
+  lenderName: string;
+  lenderType: LenderType;
+  reference: string;
+  purpose: string;
+  dueDate: string | null;
+  archivedAt: string | null;
+}
+
+export interface LoanTransaction {
+  id: string;
+  loanId: string;
+  kind: LoanTransactionKind;
+  amount: number;
+  date: string;
+  linkedCat: string | null;
+  note: string;
+}
+
+export interface LoanSummary {
+  borrowed: number;
+  charges: number;
+  repaid: number;
+  outstanding: number;
+  cashImpact: number;
+}
+
 export type RecurringFrequency = "weekly" | "monthly";
 
 export interface RecurringRule {

@@ -4,6 +4,7 @@ import type {
   Entry,
   MomoAdvanceTransaction,
   SavingsContribution,
+  LoanTransaction,
 } from "@/lib/types";
 
 const entry = (
@@ -55,17 +56,22 @@ describe("computeStats", () => {
       { id: "m1", kind: "repayment", amount: 75_000, date: "2026-08-07", note: "", linkedCat: "dbb", sourceEntryId: null },
       { id: "m2", kind: "advance", amount: 500_000, date: "2026-08-01", note: "", linkedCat: null, sourceEntryId: null },
     ];
+    const loans: LoanTransaction[] = [
+      { id: "l1", loanId: "loan-1", kind: "repayment", amount: 40_000, date: "2026-08-08", linkedCat: "dbb", note: "" },
+    ];
 
     const stats = computeStats(
       [entry("1", "expense", 100_000, "2026-08-03", "food")],
       new Date("2026-08-15T12:00:00.000Z"),
       contributions,
-      momo
+      momo,
+      loans
     );
 
     expect(stats.savingsThisMonth).toBe(150_000);
     expect(stats.momoRepaymentsThisMonth).toBe(75_000);
-    expect(stats.mom.expenseThisMonth).toBe(325_000);
+    expect(stats.loanRepaymentsThisMonth).toBe(40_000);
+    expect(stats.mom.expenseThisMonth).toBe(365_000);
     expect(stats.mom.expenseChangePct).toBeNull();
   });
 

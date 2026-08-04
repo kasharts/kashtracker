@@ -27,6 +27,14 @@ const data: AssistantFallbackData = {
   transfers: [
     { from_cat: "kasharts", to_cat: "dbb", amount: 100_000, date: "2026-07-07" },
   ],
+  loans: [
+    { id: "loan-1", lender_name: "Fido", lender_type: "app", due_date: "2026-08-01" },
+  ],
+  loanTransactions: [
+    { loan_id: "loan-1", kind: "disbursement", amount: 400_000, date: "2026-07-08", linked_cat: "kasharts" },
+    { loan_id: "loan-1", kind: "fee", amount: 40_000, date: "2026-07-08", linked_cat: null },
+    { loan_id: "loan-1", kind: "repayment", amount: 100_000, date: "2026-07-10", linked_cat: "kasharts" },
+  ],
   categories: [
     { type: "income", key: "kasharts", label: "Kash Arts" },
     { type: "income", key: "dbb", label: "DBB Salary" },
@@ -45,7 +53,7 @@ describe("local assistant answers", () => {
         data,
         today
       )
-    ).toContain("UGX 850,000");
+    ).toContain("UGX 950,000");
   });
 
   it("answers income category questions with the available wallet", () => {
@@ -56,7 +64,7 @@ describe("local assistant answers", () => {
     );
 
     expect(answer).toContain("earned UGX 1,000,000");
-    expect(answer).toContain("wallet balance is UGX 150,000");
+    expect(answer).toContain("wallet balance is UGX 450,000");
   });
 
   it("treats savings as an expense category when comparing outflows", () => {
@@ -71,7 +79,13 @@ describe("local assistant answers", () => {
 
   it("reports the current MoMo Advance debt", () => {
     expect(
-      answerFinancialQuestionLocally("How much do I owe?", data, today)
+      answerFinancialQuestionLocally("How much do I owe on MoMo Advance?", data, today)
     ).toContain("UGX 300,000");
+  });
+
+  it("reports a named general loan separately from MoMo Advance", () => {
+    const answer = answerFinancialQuestionLocally("How much do I owe Fido?", data, today);
+    expect(answer).toContain("Fido loan");
+    expect(answer).toContain("UGX 340,000 outstanding");
   });
 });

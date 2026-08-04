@@ -28,6 +28,21 @@ export interface AssistantTransfer {
   date: string;
 }
 
+export interface AssistantLoan {
+  id: string;
+  lender_name: string;
+  lender_type: string;
+  due_date: string | null;
+}
+
+export interface AssistantLoanTransaction {
+  loan_id: string;
+  kind: string;
+  amount: number;
+  date: string;
+  linked_cat: string | null;
+}
+
 export interface AssistantCategory {
   type: string;
   key: string;
@@ -39,6 +54,8 @@ export interface AssistantFallbackData {
   contributions: AssistantContribution[];
   momoTransactions: AssistantMomoTransaction[];
   transfers: AssistantTransfer[];
+  loans: AssistantLoan[];
+  loanTransactions: AssistantLoanTransaction[];
   categories: AssistantCategory[];
 }
 
@@ -85,6 +102,9 @@ export function answerFinancialQuestionLocally(
   const thisMonthMomo = data.momoTransactions.filter(
     (transaction) => transaction.date.slice(0, 7) === currentMonth
   );
+  const thisMonthLoans = data.loanTransactions.filter(
+    (transaction) => transaction.date.slice(0, 7) === currentMonth
+  );
 
   const ordinaryExpensesThisMonth = sumAmounts(
     thisMonthEntries.filter((entry) => entry.type === "expense")
@@ -93,8 +113,11 @@ export function answerFinancialQuestionLocally(
   const repaymentsThisMonth = sumAmounts(
     thisMonthMomo.filter((transaction) => transaction.kind === "repayment")
   );
+  const loanRepaymentsThisMonth = sumAmounts(
+    thisMonthLoans.filter((transaction) => transaction.kind === "repayment")
+  );
   const outflowsThisMonth = Math.max(
-    ordinaryExpensesThisMonth + netSavingsThisMonth + repaymentsThisMonth,
+    ordinaryExpensesThisMonth + netSavingsThisMonth + repaymentsThisMonth + loanRepaymentsThisMonth,
     0
   );
 
@@ -110,6 +133,7 @@ export function answerFinancialQuestionLocally(
       { label: "ordinary spending", amount: ordinaryExpensesThisMonth },
       { label: "net savings", amount: netSavingsThisMonth },
       { label: "MoMo Advance repayments", amount: repaymentsThisMonth },
+      { label: "general loan repayments", amount: loanRepaymentsThisMonth },
     ])}`;
   }
 
@@ -152,6 +176,12 @@ export function answerFinancialQuestionLocally(
     const transferredIn = sumAmounts(
       data.transfers.filter((transfer) => transfer.to_cat === matchingIncomeCategory.key)
     );
+    const loanMovement = data.loanTransactions.reduce((total, transaction) => {
+      if (transaction.linked_cat !== matchingIncomeCategory.key) return total;
+      if (transaction.kind === "disbursement") return total + transaction.amount;
+      if (transaction.kind === "repayment") return total - transaction.amount;
+      return total;
+    }, 0);
     const spent = sumAmounts(
       data.entries.filter(
         (entry) =>
@@ -159,7 +189,7 @@ export function answerFinancialQuestionLocally(
           entry.sourceCat === matchingIncomeCategory.key
       )
     );
-    const available = earned + transferredIn - transferredOut - spent - saved - repaid;
+    const available = earned + transferredIn - transferredOut + loanMovement - spent - saved - repaid;
     return `${matchingIncomeCategory.label} has earned ${formatUGX(
       earned
     )} so far. Its available wallet balance is ${formatUGX(
@@ -212,16 +242,31 @@ export function answerFinancialQuestionLocally(
 
   if (
     normalized.includes("momo") ||
-    normalized.includes("advance") ||
-    normalized.includes("loan") ||
-    normalized.includes("debt") ||
-    normalized.includes("owe")
+    normalized.includes("advance")
   ) {
     return `Your outstanding MoMo Advance balance is ${formatUGX(
       momoOutstanding
     )}. You have borrowed ${formatUGX(borrowed)}, incurred ${formatUGX(
       fees
     )} in fees, and repaid ${formatUGX(repaid)}.`;
+  }
+
+  const matchingLoan = data.loans.find((loan) =>
+    normalized.includes(loan.lender_name.toLowerCase())
+  );
+  const generalTransactions = matchingLoan
+    ? data.loanTransactions.filter((transaction) => transaction.loan_id === matchingLoan.id)
+    : data.loanTransactions;
+  const generalBorrowed = sumAmounts(generalTransactions.filter((transaction) => transaction.kind === "disbursement"));
+  const generalCharges = sumAmounts(generalTransactions.filter((transaction) => transaction.kind === "fee" || transaction.kind === "interest"));
+  const generalRepaid = sumAmounts(generalTransactions.filter((transaction) => transaction.kind === "repayment"));
+  const generalOutstanding = Math.max(generalBorrowed + generalCharges - generalRepaid, 0);
+  if (matchingLoan || normalized.includes("loan")) {
+    const subject = matchingLoan ? `Your ${matchingLoan.lender_name} loan` : "Your general loans";
+    return `${subject} ${matchingLoan ? "has" : "have"} ${formatUGX(generalOutstanding)} outstanding. You have borrowed ${formatUGX(generalBorrowed)}, incurred ${formatUGX(generalCharges)} in fees and interest, and repaid ${formatUGX(generalRepaid)}.`;
+  }
+  if (normalized.includes("debt") || normalized.includes("owe")) {
+    return `You owe ${formatUGX(momoOutstanding + generalOutstanding)} in total: ${formatUGX(generalOutstanding)} across general loans and ${formatUGX(momoOutstanding)} on MoMo Advance.`;
   }
 
   const savingsBalance = sumAmounts(data.contributions);
@@ -243,7 +288,8 @@ export function answerFinancialQuestionLocally(
     totalIncome -
     totalExpenses -
     savingsBalance +
-    (borrowed - repaid);
+    (borrowed - repaid) +
+    (generalBorrowed - generalRepaid);
 
   if (
     normalized.includes("balance") ||
@@ -258,6 +304,6 @@ export function answerFinancialQuestionLocally(
   )} in outflows this month, ${formatUGX(
     savingsBalance
   )} in savings, ${formatUGX(
-    momoOutstanding
-  )} owed on MoMo Advance, and a ${formatUGX(netBalance)} net balance.`;
+    momoOutstanding + generalOutstanding
+  )} owed across loans, and a ${formatUGX(netBalance)} net balance.`;
 }

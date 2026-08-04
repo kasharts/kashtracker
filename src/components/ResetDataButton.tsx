@@ -9,7 +9,7 @@ export function ResetDataButton() {
       onSubmit={(e) => {
         if (
           !confirm(
-            "This permanently deletes all entries, categories, budgets, recurring rules, savings goals, wallet transfers, MoMo Advance records, and receipts. Your account stays active. This can't be undone. Continue?"
+            "This permanently deletes all entries, categories, budgets, recurring rules, savings goals, wallet transfers, loans, MoMo Advance records, and receipts. Your account stays active. This can't be undone. Continue?"
           )
         ) {
           e.preventDefault();

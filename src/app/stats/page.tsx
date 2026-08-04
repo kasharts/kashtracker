@@ -3,6 +3,7 @@ import { getAllEntries } from "@/lib/data/entries";
 import { getCategories } from "@/lib/data/categories";
 import { getSavingsContributions } from "@/lib/data/savings";
 import { getMomoAdvanceTransactions } from "@/lib/data/momo-advance";
+import { getLoanTransactions } from "@/lib/data/loans";
 import { computeStats } from "@/lib/stats";
 import { StatBar } from "@/components/StatBar";
 import { BottomNav } from "@/components/BottomNav";
@@ -36,18 +37,20 @@ export default async function StatsPage({
 }) {
   const { month: requestedMonth } = await searchParams;
   const selectedMonth = normalizeMonth(requestedMonth);
-  const [entries, categories, contributions, momoTransactions] =
+  const [entries, categories, contributions, momoTransactions, loanTransactions] =
     await Promise.all([
     getAllEntries(),
     getCategories(),
     getSavingsContributions(),
     getMomoAdvanceTransactions(),
+    getLoanTransactions(),
   ]);
   const stats = computeStats(
     entries,
     dateForMonth(selectedMonth),
     contributions,
-    momoTransactions
+    momoTransactions,
+    loanTransactions
   );
 
   const incomeCategories = categories
@@ -65,6 +68,7 @@ export default async function StatsPage({
     ...Object.values(stats.expenseByCategoryKey),
     stats.savingsThisMonth,
     stats.momoRepaymentsThisMonth,
+    stats.loanRepaymentsThisMonth,
     1
   );
   const maxSplit = Math.max(
@@ -154,6 +158,12 @@ export default async function StatsPage({
               amount={stats.momoRepaymentsThisMonth}
               max={maxExpense}
               colorClass="bg-expense"
+            />
+            <StatBar
+              label="Loan repayments"
+              amount={stats.loanRepaymentsThisMonth}
+              max={maxExpense}
+              colorClass="bg-business"
             />
           </div>
         </section>

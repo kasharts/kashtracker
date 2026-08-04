@@ -96,6 +96,8 @@ export async function POST(req: NextRequest) {
     { data: recurring },
     { data: momoAdvance },
     { data: transfers },
+    { data: loans },
+    { data: loanTransactions },
   ] = await Promise.all([
     getAllEntries(),
     supabase.from("categories").select("type, key, label"),
@@ -116,6 +118,13 @@ export async function POST(req: NextRequest) {
       .from("wallet_transfers")
       .select("from_cat, to_cat, amount, date")
       .order("date", { ascending: false }),
+    supabase
+      .from("loans")
+      .select("id, lender_name, lender_type, due_date"),
+    supabase
+      .from("loan_transactions")
+      .select("loan_id, kind, amount, date, linked_cat")
+      .order("date", { ascending: false }),
   ]);
 
   const catLabel = (key: string) =>
@@ -134,6 +143,8 @@ export async function POST(req: NextRequest) {
     contributions: contributions ?? [],
     momoTransactions: momoAdvance ?? [],
     transfers: transfers ?? [],
+    loans: loans ?? [],
+    loanTransactions: loanTransactions ?? [],
     categories: categories ?? [],
   });
 
