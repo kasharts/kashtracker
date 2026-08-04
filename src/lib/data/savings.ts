@@ -121,6 +121,7 @@ export function availableByIncomeCat(
     available[key] +=
       (transferredIn[key] ?? 0) - (transferredOut[key] ?? 0);
     available[key] += loanMovement[key] ?? 0;
+    available[key] = Math.max(available[key], 0);
   }
   return available;
 }
