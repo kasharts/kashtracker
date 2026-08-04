@@ -90,6 +90,19 @@ export async function materializeDueRecurring(): Promise<boolean> {
         }
       );
       if (insertError) {
+        if (
+          insertError.code === "P0001" &&
+          insertError.message.includes("would overdraw")
+        ) {
+          const { error: pauseError } = await supabase
+            .from("recurring_rules")
+            .update({ active: false })
+            .eq("id", rule.id);
+          if (pauseError) {
+            throwDataAccessError("recurring.pause_insufficient_funds", pauseError);
+          }
+          break;
+        }
         throwDataAccessError("recurring.materialize", insertError);
       }
       changed = true;
@@ -98,7 +111,8 @@ export async function materializeDueRecurring(): Promise<boolean> {
     const { error: updateError } = await supabase
       .from("recurring_rules")
       .update({ next_run_date: runDate })
-      .eq("id", rule.id);
+      .eq("id", rule.id)
+      .eq("active", true);
     if (updateError) {
       throwDataAccessError("recurring.advance_date", updateError);
     }

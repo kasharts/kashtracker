@@ -6,6 +6,7 @@ import Link from "next/link";
 import { X, Settings2, Repeat, Smartphone, ChevronDown, Paperclip } from "lucide-react";
 import { parseMomoSms } from "@/lib/momo";
 import type { Category, EntryTag, EntryType, RecurringFrequency } from "@/lib/types";
+import { formatUGX } from "@/lib/format";
 
 function SubmitButton({ pending }: { pending: boolean }) {
   return (
@@ -22,9 +23,11 @@ function SubmitButton({ pending }: { pending: boolean }) {
 export function AddEntryForm({
   categories,
   initialType = "expense",
+  walletByCat,
 }: {
   categories: Category[];
   initialType?: EntryType;
+  walletByCat: Record<string, number>;
 }) {
   const router = useRouter();
   const [type, setType] = useState<EntryType>(initialType);
@@ -235,7 +238,7 @@ export function AddEntryForm({
               >
                 {incomeCategories.map((category) => (
                   <option key={category.id} value={category.key}>
-                    {category.label}
+                    {category.label} — {formatUGX(walletByCat[category.key] ?? 0)} available
                   </option>
                 ))}
               </select>

@@ -127,4 +127,26 @@ describe("POST /api/entries", () => {
       receipt_path: null,
     });
   });
+
+  it("returns the wallet shortfall when an expense would overdraw it", async () => {
+    mocks.single.mockResolvedValue({
+      data: null,
+      error: {
+        code: "P0001",
+        message: "This change would overdraw the Kash Arts wallet by UGX 6,000.",
+      },
+    });
+
+    const response = await POST(
+      new Request("http://localhost/api/entries", {
+        method: "POST",
+        body: validEntryForm(),
+      })
+    );
+
+    expect(response.status).toBe(409);
+    await expect(response.json()).resolves.toEqual({
+      error: "This change would overdraw the Kash Arts wallet by UGX 6,000.",
+    });
+  });
 });

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { X, Trash2, Settings2, Paperclip } from "lucide-react";
 import { updateEntry, deleteEntry, type EntryFormState } from "@/lib/actions/entries";
 import type { Category, Entry, EntryType, EntryTag } from "@/lib/types";
+import { formatUGX } from "@/lib/format";
 
 const initialState: EntryFormState = {};
 
@@ -26,10 +27,12 @@ export function EditEntryForm({
   entry,
   categories,
   receiptUrl,
+  walletByCat,
 }: {
   entry: Entry;
   categories: Category[];
   receiptUrl: string | null;
+  walletByCat: Record<string, number>;
 }) {
   const [type, setType] = useState<EntryType>(entry.type);
   const [tag, setTag] = useState<EntryTag>(entry.tag);
@@ -123,7 +126,12 @@ export function EditEntryForm({
               >
                 {incomeCategories.map((category) => (
                   <option key={category.id} value={category.key}>
-                    {category.label}
+                    {category.label} — {formatUGX(
+                      (walletByCat[category.key] ?? 0) +
+                        (entry.type === "expense" && entry.sourceCat === category.key
+                          ? entry.amount
+                          : 0)
+                    )} available for this edit
                   </option>
                 ))}
               </select>

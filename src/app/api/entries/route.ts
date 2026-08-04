@@ -112,6 +112,9 @@ export async function POST(request: Request) {
     if (receiptPath) {
       await supabase.storage.from("receipts").remove([receiptPath]);
     }
+    if (insertError.code === "P0001") {
+      return errorResponse(insertError.message, 409);
+    }
     return errorResponse("The entry could not be saved. Please try again.", 500);
   }
 
