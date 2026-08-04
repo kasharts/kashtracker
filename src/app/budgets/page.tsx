@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { getAllEntries, isThisMonth } from "@/lib/data/entries";
+import { getAllEntries } from "@/lib/data/entries";
 import { getCategories } from "@/lib/data/categories";
 import { getBudgets, budgetsByCat } from "@/lib/data/budgets";
 import {
@@ -9,8 +9,17 @@ import {
 } from "@/lib/data/savings";
 import { BudgetManager } from "@/components/BudgetManager";
 import { BottomNav } from "@/components/BottomNav";
+import { MonthFilter } from "@/components/MonthFilter";
+import { isInMonth, monthLabel, normalizeMonth } from "@/lib/date-filter";
 
-export default async function BudgetsPage() {
+export default async function BudgetsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ month?: string }>;
+}) {
+  const { month: requestedMonth } = await searchParams;
+  const selectedMonth = normalizeMonth(requestedMonth);
+  const isSelectedMonth = (date: string) => isInMonth(date, selectedMonth);
   const [entries, categories, budgets, contributions] = await Promise.all([
     getAllEntries(),
     getCategories(),
@@ -24,14 +33,17 @@ export default async function BudgetsPage() {
 
   const spendByCat: Record<string, number> = {};
   for (const e of entries) {
-    if (e.type !== "expense" || !isThisMonth(e.date)) continue;
+    if (e.type !== "expense" || !isSelectedMonth(e.date)) continue;
     spendByCat[e.cat] = (spendByCat[e.cat] ?? 0) + e.amount;
   }
 
   // Money withdrawn from savings and earmarked for a category this month
   // already "pre-paid" that spend — it didn't come out of fresh income, so
   // it shouldn't also eat into the category's budget.
-  const coveredBySavings = withdrawalsThisMonthByExpenseCat(contributions, isThisMonth);
+  const coveredBySavings = withdrawalsThisMonthByExpenseCat(
+    contributions,
+    isSelectedMonth
+  );
   for (const cat of Object.keys(coveredBySavings)) {
     spendByCat[cat] = Math.max((spendByCat[cat] ?? 0) - coveredBySavings[cat], 0);
   }
@@ -50,8 +62,11 @@ export default async function BudgetsPage() {
           <h1 className="text-xl font-semibold tracking-tight text-foreground">Budgets</h1>
         </header>
 
+        <MonthFilter month={selectedMonth} />
+
         <p className="text-sm text-muted">
-          Set a monthly spending limit per category. Bars turn gold near the
+          Showing spending for {monthLabel(selectedMonth)}. Set a monthly
+          spending limit per category. Bars turn gold near the
           limit and red once you&apos;re over it. Spend covered by a savings
           withdrawal earmarked for that category doesn&apos;t count against it.
         </p>

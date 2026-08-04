@@ -7,6 +7,8 @@ import { computeStats } from "@/lib/stats";
 import { StatBar } from "@/components/StatBar";
 import { BottomNav } from "@/components/BottomNav";
 import { formatUGX } from "@/lib/format";
+import { MonthFilter } from "@/components/MonthFilter";
+import { dateForMonth, monthLabel, normalizeMonth } from "@/lib/date-filter";
 
 function ChangeBadge({ pct }: { pct: number | null }) {
   if (pct === null)
@@ -27,7 +29,13 @@ function ChangeBadge({ pct }: { pct: number | null }) {
   );
 }
 
-export default async function StatsPage() {
+export default async function StatsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ month?: string }>;
+}) {
+  const { month: requestedMonth } = await searchParams;
+  const selectedMonth = normalizeMonth(requestedMonth);
   const [entries, categories, contributions, momoTransactions] =
     await Promise.all([
     getAllEntries(),
@@ -37,7 +45,7 @@ export default async function StatsPage() {
   ]);
   const stats = computeStats(
     entries,
-    new Date(),
+    dateForMonth(selectedMonth),
     contributions,
     momoTransactions
   );
@@ -77,9 +85,13 @@ export default async function StatsPage() {
           </h1>
         </header>
 
+        <MonthFilter month={selectedMonth} />
+
         <div className="grid grid-cols-2 gap-3">
           <div className="lime-card rounded-[1.5rem] p-4">
-            <p className="text-[10px] font-medium text-ink/55">Income this month</p>
+            <p className="text-[10px] font-medium text-ink/55">
+              Income · {monthLabel(selectedMonth)}
+            </p>
             <p className="mt-1 text-lg font-semibold text-ink">
               {formatUGX(stats.mom.incomeThisMonth)}
             </p>
@@ -88,7 +100,9 @@ export default async function StatsPage() {
             </div>
           </div>
           <div className="kash-card rounded-[1.5rem] p-4">
-            <p className="text-xs text-muted">Outflows this month</p>
+            <p className="text-xs text-muted">
+              Outflows · {monthLabel(selectedMonth)}
+            </p>
             <p className="mt-1 text-lg font-semibold text-white">
               {formatUGX(stats.mom.expenseThisMonth)}
             </p>

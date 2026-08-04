@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useMemo, useState } from "react";
 import { useFormStatus } from "react-dom";
 import {
   ArrowDownLeft,
@@ -219,6 +219,25 @@ export function MomoAdvanceManager({
   const [openForm, setOpenForm] = useState<
     "advance" | "repayment" | "fee" | null
   >(null);
+  const [historyMonth, setHistoryMonth] = useState("");
+  const [historyFrom, setHistoryFrom] = useState("");
+  const [historyTo, setHistoryTo] = useState("");
+  const filteredTransactions = useMemo(
+    () =>
+      transactions.filter((transaction) => {
+        if (historyMonth && transaction.date.slice(0, 7) !== historyMonth) {
+          return false;
+        }
+        if (!historyMonth && historyFrom && transaction.date < historyFrom) {
+          return false;
+        }
+        if (!historyMonth && historyTo && transaction.date > historyTo) {
+          return false;
+        }
+        return true;
+      }),
+    [transactions, historyMonth, historyFrom, historyTo]
+  );
 
   return (
     <div className="space-y-5">
@@ -327,13 +346,65 @@ export function MomoAdvanceManager({
 
       <section>
         <h2 className="mb-3 text-sm font-semibold text-foreground">History</h2>
-        {transactions.length === 0 ? (
+        <div className="kash-card mb-3 space-y-2 rounded-2xl p-3">
+          <input
+            type="month"
+            value={historyMonth}
+            aria-label="MoMo history month"
+            onChange={(event) => {
+              setHistoryMonth(event.target.value);
+              if (event.target.value) {
+                setHistoryFrom("");
+                setHistoryTo("");
+              }
+            }}
+            className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-gold"
+          />
+          <div className="grid grid-cols-2 gap-2">
+            <input
+              type="date"
+              value={historyFrom}
+              max={historyTo || undefined}
+              aria-label="MoMo history from date"
+              onChange={(event) => {
+                setHistoryFrom(event.target.value);
+                if (event.target.value) setHistoryMonth("");
+              }}
+              className="min-w-0 rounded-xl border border-border bg-background px-2 py-2 text-xs outline-none focus:ring-2 focus:ring-gold"
+            />
+            <input
+              type="date"
+              value={historyTo}
+              min={historyFrom || undefined}
+              aria-label="MoMo history to date"
+              onChange={(event) => {
+                setHistoryTo(event.target.value);
+                if (event.target.value) setHistoryMonth("");
+              }}
+              className="min-w-0 rounded-xl border border-border bg-background px-2 py-2 text-xs outline-none focus:ring-2 focus:ring-gold"
+            />
+          </div>
+          {(historyMonth || historyFrom || historyTo) && (
+            <button
+              type="button"
+              onClick={() => {
+                setHistoryMonth("");
+                setHistoryFrom("");
+                setHistoryTo("");
+              }}
+              className="text-xs font-medium text-gold"
+            >
+              Clear date filter
+            </button>
+          )}
+        </div>
+        {filteredTransactions.length === 0 ? (
           <div className="kash-card rounded-[1.75rem] p-6 text-center text-sm text-muted">
-            No MoMo Advance activity yet.
+            No MoMo Advance activity matches this period.
           </div>
         ) : (
           <div className="space-y-2">
-            {transactions.map((transaction) => {
+            {filteredTransactions.map((transaction) => {
               const isAdvance = transaction.kind === "advance";
               const isRepayment = transaction.kind === "repayment";
               const Icon = isAdvance
