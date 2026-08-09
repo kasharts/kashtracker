@@ -83,11 +83,15 @@ export function availableByIncomeCat(
   transfers: WalletTransfer[] = [],
   loanTransactions: LoanTransaction[] = []
 ): Record<string, number> {
+  const walletFundingStartedAt = "2026-08-04T00:00:00.000Z";
   const earned: Record<string, number> = {};
   for (const e of entries) {
     if (e.type === "income") {
       earned[e.cat] = (earned[e.cat] ?? 0) + e.amount;
-    } else if (e.sourceCat) {
+    } else if (
+      e.sourceCat &&
+      (!e.createdAt || e.createdAt >= walletFundingStartedAt)
+    ) {
       earned[e.sourceCat] = (earned[e.sourceCat] ?? 0) - e.amount;
     }
   }

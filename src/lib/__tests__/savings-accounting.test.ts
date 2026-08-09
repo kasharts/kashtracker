@@ -107,6 +107,37 @@ describe("savings accounting", () => {
     });
   });
 
+  it("does not charge expenses from before wallet funding to Kash Arts", () => {
+    const legacyExpense: Entry = {
+      id: "legacy-expense",
+      type: "expense",
+      cat: "food",
+      sourceCat: "kasharts",
+      amount: 900_000,
+      note: "Recorded before wallet funding existed",
+      tag: "Personal",
+      date: "2026-07-01",
+      receiptPath: null,
+      createdAt: "2026-08-03T20:00:00.000Z",
+    };
+    const kashArtsIncome: Entry = {
+      id: "kasharts-income",
+      type: "income",
+      cat: "kasharts",
+      sourceCat: null,
+      amount: 100_000,
+      note: "",
+      tag: "Business",
+      date: "2026-08-09",
+      receiptPath: null,
+      createdAt: "2026-08-09T10:00:00.000Z",
+    };
+
+    expect(availableByIncomeCat([legacyExpense, kashArtsIncome], [])).toEqual({
+      kasharts: 100_000,
+    });
+  });
+
   it("treats net savings deposits as monthly outflows", () => {
     const stats = computeStats(entries, new Date("2026-07-15T12:00:00Z"), contributions);
 

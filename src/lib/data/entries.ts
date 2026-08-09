@@ -4,7 +4,7 @@ import type { Entry } from "@/lib/types";
 import { throwDataAccessError } from "@/lib/observability";
 
 const ENTRY_COLUMNS =
-  "id, type, cat, source_cat, amount, note, tag, date, receipt_path, recurring_rule_id";
+  "id, type, cat, source_cat, amount, note, tag, date, receipt_path, recurring_rule_id, created_at";
 const ENTRY_PAGE_SIZE = 1000;
 
 function mapRow(row: {
@@ -18,6 +18,7 @@ function mapRow(row: {
   date: string;
   receipt_path: string | null;
   recurring_rule_id: string | null;
+  created_at: string;
 }): Entry {
   return {
     id: row.id,
@@ -30,6 +31,7 @@ function mapRow(row: {
     date: row.date,
     receiptPath: row.receipt_path,
     recurringRuleId: row.recurring_rule_id,
+    createdAt: row.created_at,
   };
 }
 

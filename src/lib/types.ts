@@ -16,6 +16,7 @@ export interface Entry {
   date: string; // ISO date
   receiptPath: string | null; // path in the "receipts" Supabase Storage bucket
   recurringRuleId?: string | null;
+  createdAt?: string;
 }
 
 export interface Category {
